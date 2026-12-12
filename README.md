@@ -31,7 +31,11 @@ Sổ chỉ ghi trích yếu, số hiệu, hạn và tình trạng. Không ghi n�
 
 ## Tệp đính kèm nhiệm vụ
 
-Mỗi nhiệm vụ có thể đính kèm tệp (tối đa 20 MB một tệp). Tệp chỉ lưu trong trình duyệt của máy đang dùng, không gửi lên mạng, không có trong tệp sao lưu JSON và không tự sang máy khác. Không đính kèm văn bản mật.
+Mỗi nhiệm vụ có thể đính kèm tệp (tối đa 20 MB một tệp). Khi chưa bật đồng bộ, tệp chỉ lưu trong trình duyệt của máy đang dùng. Không đính kèm văn bản mật.
+
+## Đồng bộ Google Drive
+
+Bấm nút **Đồng bộ Drive** trên thanh trên cùng và cho phép truy cập. Dữ liệu và tệp đính kèm được lưu vào thư mục "Sổ tay văn phòng - Dữ liệu đồng bộ" trong Google Drive của tài khoản đăng nhập; máy khác đăng nhập cùng tài khoản sẽ thấy cùng dữ liệu. Ứng dụng chỉ có quyền với tệp do chính nó tạo, không đọc được tệp khác trong Drive. Chỉ tài khoản đã được thêm vào danh sách người dùng thử của dự án Google Cloud mới đăng nhập được.
 
 ## Bản quyền
 
