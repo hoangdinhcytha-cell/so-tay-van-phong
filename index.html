@@ -98,10 +98,59 @@ dialog h2{font-size:24px;margin-bottom:14px}
 .sec>p{margin:0 0 14px;color:var(--mut);max-width:70ch}
 @media(max-width:600px){.fg{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#lock{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:8vh 16px 32px}
+body.locked #lock{display:flex}
+body.locked .band,body.locked #banner,body.locked main{display:none}
+#lock .box{width:100%;max-width:400px}
+#lock h1{font-size:26px;margin:0 0 4px;color:var(--blue)}
+#lock h2{font-size:19px;margin:20px 0 12px}
+#lock label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+#lock input{width:100%;box-sizing:border-box;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+#lock .acts{margin-top:16px}
+#lock .lnk{background:none;border:0;color:var(--blue);padding:0;min-height:36px;text-decoration:underline}
+#lock .code{font:600 22px/1.4 ui-monospace,Consolas,monospace;letter-spacing:2px;padding:12px;border:1px dashed var(--blue);border-radius:6px;text-align:center;margin:12px 0}
+#lock .err{color:var(--red);min-height:1.4em;margin:8px 0 0}
+#lock [hidden]{display:none!important}
+.logout{flex:none;background:none;border:1px solid rgba(255,255,255,.5);color:#fff;min-height:36px;padding:0 12px;margin-left:8px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
-<body>
+<body class="locked">
+<div id="lock" role="dialog" aria-modal="true" aria-labelledby="lk-title"><div class="box">
+  <h1 id="lk-title">Sổ tay văn phòng</h1>
+  <p class="hint">Cần đăng nhập để mở sổ.</p>
+  <form id="lk-setup" hidden novalidate>
+    <h2>Tạo tài khoản đăng nhập</h2>
+    <p class="hint">Lần đầu mở sổ trên máy này. Mật khẩu chỉ lưu trên trình duyệt của máy này, dưới dạng đã mã hóa một chiều.</p>
+    <label for="su-u">Tên đăng nhập</label><input id="su-u" autocomplete="username" value="hoangdinh">
+    <label for="su-p">Mật khẩu (ít nhất 8 ký tự)</label><input id="su-p" type="password" autocomplete="new-password">
+    <label for="su-p2">Nhập lại mật khẩu</label><input id="su-p2" type="password" autocomplete="new-password">
+    <p class="err" id="su-err"></p>
+    <div class="acts"><button type="submit" class="pri">Tạo và mở sổ</button></div>
+  </form>
+  <form id="lk-login" hidden novalidate>
+    <h2>Đăng nhập</h2>
+    <label for="li-u">Tên đăng nhập</label><input id="li-u" autocomplete="username">
+    <label for="li-p">Mật khẩu</label><input id="li-p" type="password" autocomplete="current-password">
+    <p class="err" id="li-err"></p>
+    <div class="acts"><button type="submit" class="pri">Đăng nhập</button><button type="button" class="lnk" id="li-forgot">Quên mật khẩu?</button></div>
+  </form>
+  <form id="lk-forgot" hidden novalidate>
+    <h2>Đặt lại mật khẩu</h2>
+    <p class="hint">Nhập mã khôi phục anh đã chép lại lúc tạo tài khoản, rồi đặt mật khẩu mới.</p>
+    <label for="fg-c">Mã khôi phục</label><input id="fg-c" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX">
+    <label for="fg-p">Mật khẩu mới</label><input id="fg-p" type="password" autocomplete="new-password">
+    <label for="fg-p2">Nhập lại mật khẩu mới</label><input id="fg-p2" type="password" autocomplete="new-password">
+    <p class="err" id="fg-err"></p>
+    <div class="acts"><button type="submit" class="pri">Đặt lại</button><button type="button" class="lnk" id="fg-back">Quay lại đăng nhập</button></div>
+  </form>
+  <div id="lk-code" hidden>
+    <h2>Mã khôi phục của anh</h2>
+    <p>Anh chép mã này ra giấy và cất riêng. Khi quên mật khẩu, chỉ mã này đặt lại được. Mã chỉ hiện một lần.</p>
+    <div class="code" id="lk-codeval"></div>
+    <div class="acts"><button type="button" class="pri" id="lk-codeok">Tôi đã chép mã, mở sổ</button></div>
+  </div>
+</div></div>
 <div class="band">
   <div class="wrap">
     <h1>Sổ tay văn phòng</h1>
@@ -114,6 +163,7 @@ dialog h2{font-size:24px;margin-bottom:14px}
       <a href="#mau-van-ban">Mẫu văn bản</a>
       <a href="#du-lieu">Dữ liệu</a>
       <span class="sp"></span>
+      <button type="button" class="logout" id="logout">Đăng xuất</button>
     </claude-header>
   </div>
 </div>
@@ -237,6 +287,19 @@ dialog h2{font-size:24px;margin-bottom:14px}
     <div id="restoreAsk" class="acts"></div>
   </div>
   <div class="sec">
+    <h2>Đổi mật khẩu</h2>
+    <form id="cp" novalidate style="max-width:400px">
+      <div class="fg">
+        <div class="w"><label for="cp-old">Mật khẩu hiện tại</label><input id="cp-old" type="password" autocomplete="current-password"></div>
+        <div class="w"><label for="cp-new">Mật khẩu mới (ít nhất 8 ký tự)</label><input id="cp-new" type="password" autocomplete="new-password"></div>
+        <div class="w"><label for="cp-new2">Nhập lại mật khẩu mới</label><input id="cp-new2" type="password" autocomplete="new-password"></div>
+      </div>
+      <p class="err" id="cp-err"></p>
+      <div class="acts"><button type="submit" class="pri">Đổi mật khẩu</button></div>
+    </form>
+    <p class="hint">Đăng nhập chỉ khóa màn hình sổ trên máy này. Dữ liệu vẫn nằm trong trình duyệt, nên anh không dùng chung tài khoản máy tính với người khác.</p>
+  </div>
+  <div class="sec">
     <h2>Bắt đầu nhanh</h2>
     <p>Thêm khung 6 kỳ báo cáo. Hạn để trống để anh điền theo văn bản của cấp trên.</p>
     <div class="acts"><button id="seedR2">Thêm khung lịch báo cáo</button></div>
@@ -298,6 +361,66 @@ dialog h2{font-size:24px;margin-bottom:14px}
 <datalist id="agencies"></datalist>
 <div id="toast" role="status"></div>
 
+<script>
+(()=>{
+const K='sotay-khoa',SK='sotay-mo';
+const q=s=>document.querySelector(s);
+const enc=new TextEncoder();
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+async function hash(pw,salt){
+  const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},k,256));
+}
+const get=()=>{try{return JSON.parse(localStorage.getItem(K)||'null')}catch(e){return null}};
+const save=o=>localStorage.setItem(K,JSON.stringify(o));
+const normCode=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,'');
+function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const r=rnd(16);let s='';for(let i=0;i<16;i++){s+=A[r[i]%A.length];if(i%4===3&&i<15)s+='-'}return s}
+async function setPw(o,pw){const s=rnd(16);o.s=b64(s);o.h=await hash(pw,s);return o}
+async function checkPw(o,pw){return o&&o.h===await hash(pw,unb64(o.s))}
+function pwErr(p,p2){if(p.length<8)return 'Mật khẩu cần ít nhất 8 ký tự.';if(p!==p2)return 'Hai lần nhập mật khẩu chưa khớp.';return ''}
+function show(id){['#lk-setup','#lk-login','#lk-forgot','#lk-code'].forEach(x=>q(x).hidden=x!==id);const f=q(id).querySelector('input');if(f)setTimeout(()=>f.focus(),30)}
+let started=false;
+function open(){
+  sessionStorage.setItem(SK,'1');document.body.classList.remove('locked');
+  ['#li-p','#su-p','#su-p2','#fg-p','#fg-p2','#fg-c'].forEach(x=>q(x).value='');
+  if(!started){started=true;window.sotayStart&&window.sotayStart()}
+}
+function lock(){sessionStorage.removeItem(SK);document.body.classList.add('locked');const o=get();q('#li-u').value=o?o.u:'';show(o?'#lk-login':'#lk-setup')}
+window.sotayLock=lock;
+let fails=0,waitUntil=0;
+q('#lk-setup').onsubmit=async e=>{e.preventDefault();const u=q('#su-u').value.trim(),p=q('#su-p').value,err=q('#su-err');
+  if(!u){err.textContent='Anh nhập tên đăng nhập.';return}
+  const m=pwErr(p,q('#su-p2').value);if(m){err.textContent=m;return}
+  const code=newCode();const rs=rnd(16);const o=await setPw({u,rs:b64(rs),rh:await hash(normCode(code),rs)},p);save(o);
+  err.textContent='';q('#lk-codeval').textContent=code;show('#lk-code')};
+q('#lk-codeok').onclick=()=>{q('#lk-codeval').textContent='';open()};
+q('#lk-login').onsubmit=async e=>{e.preventDefault();const err=q('#li-err');
+  if(Date.now()<waitUntil){err.textContent='Nhập sai nhiều lần. Anh chờ '+Math.ceil((waitUntil-Date.now())/1000)+' giây rồi thử lại.';return}
+  const o=get();const ok=o&&q('#li-u').value.trim()===o.u&&await checkPw(o,q('#li-p').value);
+  if(ok){fails=0;err.textContent='';open();return}
+  fails++;q('#li-p').value='';if(fails>=5){waitUntil=Date.now()+30000;fails=0}
+  err.textContent='Tên đăng nhập hoặc mật khẩu chưa đúng.'};
+q('#li-forgot').onclick=()=>{q('#fg-err').textContent='';show('#lk-forgot')};
+q('#fg-back').onclick=()=>show('#lk-login');
+q('#lk-forgot').onsubmit=async e=>{e.preventDefault();const err=q('#fg-err'),o=get();
+  if(!o){show('#lk-setup');return}
+  if(Date.now()<waitUntil){err.textContent='Nhập sai nhiều lần. Anh chờ ít phút rồi thử lại.';return}
+  if(await hash(normCode(q('#fg-c').value),unb64(o.rs))!==o.rh){fails++;if(fails>=5){waitUntil=Date.now()+30000;fails=0}err.textContent='Mã khôi phục chưa đúng.';return}
+  const m=pwErr(q('#fg-p').value,q('#fg-p2').value);if(m){err.textContent=m;return}
+  await setPw(o,q('#fg-p').value);save(o);err.textContent='';open()};
+document.addEventListener('DOMContentLoaded',()=>{
+  q('#logout').onclick=lock;
+  q('#cp').onsubmit=async e=>{e.preventDefault();const err=q('#cp-err'),o=get();
+    if(!await checkPw(o,q('#cp-old').value)){err.textContent='Mật khẩu hiện tại chưa đúng.';return}
+    const m=pwErr(q('#cp-new').value,q('#cp-new2').value);if(m){err.textContent=m;return}
+    await setPw(o,q('#cp-new').value);save(o);['#cp-old','#cp-new','#cp-new2'].forEach(x=>q(x).value='');
+    err.textContent='';const t=q('#toast');t.textContent='Đã đổi mật khẩu.';t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3200)};
+  if(get()&&sessionStorage.getItem(SK)==='1')open();else lock();
+});
+})();
+</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -728,9 +851,11 @@ $('#addR').onclick=()=>openRep();
 $('#seedR2').onclick=()=>seed('r');
 window.addEventListener('hashchange',route);
 
+window.sotayStart=()=>{
 route();
 initStore();
 if(window.claude&&claude.use)claude.use('downloads').then(x=>{dl=x}).catch(()=>{});
+};
 }
 </script>
 </body>
