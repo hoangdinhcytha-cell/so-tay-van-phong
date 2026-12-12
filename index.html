@@ -132,7 +132,8 @@ table.week td.wd{background:var(--soft);white-space:nowrap}table.week td.wd smal
 table.week tr.none{cursor:default}button.mini{min-height:30px;padding:0 8px;font-size:13px;margin-top:6px;display:block}
 .list li.dh{font-weight:700;color:var(--blue);padding:12px 0 4px;border:0}
 .chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin:0 0 12px;cursor:pointer}.chk input{width:18px;height:18px;min-height:0;accent-color:var(--blue)}
-.foot{margin-top:20px;border-top:4px solid var(--gold);background:linear-gradient(135deg,var(--band),var(--band2));color:#fff;padding:18px 0;font-size:14px;text-align:center}.foot p{margin:3px 0}.foot b{color:var(--gold)}.foot a{color:#fff;text-decoration:underline;text-underline-offset:2px}
+.foot{margin-top:20px;border-top:4px solid var(--gold);background:linear-gradient(135deg,var(--band),var(--band2));color:#fff;padding:18px 0;font-size:14px;text-align:center}.foot p{margin:3px 0}.foot b{color:var(--gold)}
+.xl-opts .chk{margin:0;min-height:38px}.xl-opts fieldset{border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:8px 0}.xl-opts legend{font-weight:600;color:var(--blue);padding:0 6px}.foot a{color:#fff;text-decoration:underline;text-underline-offset:2px}
 tr.grp td{background:var(--soft);font-weight:700;color:var(--blue);cursor:default}tr.grp{cursor:default}
 td a{color:var(--cblue)}
 body.locked .foot{display:none}
@@ -393,7 +394,7 @@ body.locked .band,body.locked #banner,body.locked main{display:none}
   <div class="sec">
     <h2>Xuất và sao lưu</h2>
     <p>Tệp Excel trình bày dạng sổ: tiêu đề, ngày xuất, bảng có khung, cột STT, sẵn khổ A4 ngang để in. Bản sao lưu dùng để khôi phục lại sổ khi cần.</p>
-    <div class="acts"><button class="pri" id="xAll">Xuất Excel dạng sổ (tất cả)</button><button id="xT2">Sổ nhiệm vụ</button><button id="xR">Lịch báo cáo</button><button id="xD2">Sổ thiết bị</button><button id="bak">Tải bản sao lưu</button></div>
+    <div class="acts"><button class="pri" id="xAll">Xuất Excel dạng sổ (chọn nội dung)</button><button id="xT2">Sổ nhiệm vụ</button><button id="xR">Lịch báo cáo</button><button id="xD2">Sổ thiết bị</button><button id="bak">Tải bản sao lưu</button></div>
   </div>
   <div class="sec">
     <h2>Khôi phục từ bản sao lưu</h2>
@@ -504,13 +505,42 @@ body.locked .band,body.locked #banner,body.locked main{display:none}
   <div class="acts" id="d-delask" hidden><span>Xóa thiết bị này khỏi sổ?</span><button type="button" class="del" id="d-delyes">Xóa</button><button type="button" id="d-delno">Không</button></div>
 </form></dialog>
 
+<dialog id="dX"><form id="fX" novalidate>
+  <h2>Chọn nội dung xuất Excel</h2>
+  <p class="hint" style="margin-top:0">Mỗi nội dung là một trang tính trong cùng một tệp Excel.</p>
+  <div class="xl-opts">
+    <label class="chk"><input type="checkbox" data-x="week"> <span id="x-weeklab">Lịch công tác tuần</span></label>
+    <label class="chk"><input type="checkbox" data-x="tasks"> Sổ nhiệm vụ</label>
+    <label class="chk"><input type="checkbox" data-x="reps"> Lịch báo cáo định kỳ</label>
+    <label class="chk"><input type="checkbox" data-x="devs"> Sổ trang thiết bị</label>
+    <label class="chk"><input type="checkbox" data-x="cts"> Danh bạ điện thoại</label>
+    <fieldset><legend>Bảng tổng hợp</legend>
+      <label class="chk"><input type="checkbox" data-s="0"> Nhiệm vụ theo tình trạng</label>
+      <label class="chk"><input type="checkbox" data-s="1"> Nhiệm vụ theo cơ quan chủ trì</label>
+      <label class="chk"><input type="checkbox" data-s="2"> Nhiệm vụ theo lĩnh vực</label>
+      <label class="chk"><input type="checkbox" data-s="3"> Lịch báo cáo định kỳ theo tình trạng</label>
+      <label class="chk"><input type="checkbox" data-s="4"> Trang thiết bị theo loại</label>
+      <label class="chk"><input type="checkbox" data-s="5"> Trang thiết bị theo tình trạng</label>
+    </fieldset>
+    <label class="chk" id="x-yearrow"><input type="checkbox" id="x-year"> <span id="x-yearlab">Chỉ tính nhiệm vụ của năm đang chọn ở Thống kê</span></label>
+  </div>
+  <p class="err" id="x-err"></p>
+  <div class="acts">
+    <button type="submit" class="pri">Xuất Excel</button>
+    <button type="button" id="x-all">Chọn tất cả</button>
+    <button type="button" id="x-none">Bỏ chọn</button>
+    <span class="sp"></span>
+    <button type="button" id="x-cancel">Đóng</button>
+  </div>
+</form></dialog>
+
 <dialog id="dC"><form id="fC" novalidate>
   <h2 id="dC-h">Liên hệ</h2>
   <div class="fg">
     <div class="w"><label for="c-hoten">Họ và tên (hoặc tên cơ quan) *</label><input id="c-hoten"></div>
     <div><label for="c-chucvu">Chức vụ</label><input id="c-chucvu"></div>
-    <div><label for="c-donvi">Cơ quan, đơn vị</label><input id="c-donvi" list="agencies"></div>
-    <div><label for="c-nhom">Nhóm</label><select id="c-nhom"></select></div>
+    <div><label for="c-donvi-s">Cơ quan, đơn vị</label><select id="c-donvi-s" data-other="c-donvi"></select><input id="c-donvi" placeholder="Nhập tên cơ quan, đơn vị" hidden style="margin-top:6px"></div>
+    <div><label for="c-nhom-s">Nhóm</label><select id="c-nhom-s" data-other="c-nhom"></select><input id="c-nhom" placeholder="Nhập tên nhóm" hidden style="margin-top:6px"></div>
     <div><label for="c-dienthoai">Điện thoại</label><input id="c-dienthoai" type="tel" inputmode="tel"></div>
     <div><label for="c-dienthoai2">Điện thoại khác</label><input id="c-dienthoai2" type="tel" inputmode="tel"></div>
     <div><label for="c-email">Thư điện tử</label><input id="c-email" type="email" inputmode="email"></div>
@@ -1026,8 +1056,37 @@ $('#xT2').onclick=()=>xl('so-nhiem-vu_'+stamp()+'.xlsx',[shTasks(tasks(),'')]);
 $('#xR').onclick=()=>xl('lich-bao-cao_'+stamp()+'.xlsx',[shReps([...R.values()],'')]);
 $('#xD').onclick=()=>{const f=filtDevs();xl('so-thiet-bi_'+stamp()+'.xlsx',[shDevs(f.list,f.desc)])};
 $('#xD2').onclick=()=>xl('so-thiet-bi_'+stamp()+'.xlsx',[shDevs(devs(),'')]);
-$('#xS').onclick=()=>xl('tong-hop_'+stamp()+'.xlsx',[shSum()]);
-$('#xAll').onclick=()=>xl('so-tay-van-phong_'+stamp()+'.xlsx',[shWeek(monday(today())),shTasks(tasks(),''),shReps([...R.values()],''),shDevs(devs(),''),shCts(cts(),''),shSum()]);
+const XK='sotay-xl';
+function openX(){
+  let c;try{c=JSON.parse(localStorage.getItem(XK)||'null')}catch(e){}
+  c=c||{x:['week','tasks','reps','devs','cts'],s:[0,1,2,3,4,5]};
+  document.querySelectorAll('#dX [data-x]').forEach(i=>i.checked=c.x.includes(i.dataset.x));
+  document.querySelectorAll('#dX [data-s]').forEach(i=>i.checked=c.s.includes(Number(i.dataset.s)));
+  const ws=monday(calDay||today());$('#x-weeklab').textContent=`Lịch công tác tuần ${fmt(ws).slice(0,5)} đến ${fmt(addD(ws,6))}`;
+  const y=$('#tk-y').value;$('#x-yearrow').hidden=!y;$('#x-year').checked=!!y&&view==='thong-ke';$('#x-yearlab').textContent=`Chỉ tính nhiệm vụ năm ${y} (năm đang chọn ở Thống kê)`;
+  $('#x-err').textContent='';$('#dX').showModal();
+}
+$('#xS').onclick=$('#xAll').onclick=openX;
+$('#x-all').onclick=()=>document.querySelectorAll('#dX input[type=checkbox]:not(#x-year)').forEach(i=>i.checked=true);
+$('#x-none').onclick=()=>document.querySelectorAll('#dX input[type=checkbox]').forEach(i=>i.checked=false);
+$('#x-cancel').onclick=()=>$('#dX').close();
+$('#fX').addEventListener('submit',e=>{
+  e.preventDefault();
+  const x=[...document.querySelectorAll('#dX [data-x]:checked')].map(i=>i.dataset.x),sx=[...document.querySelectorAll('#dX [data-s]:checked')].map(i=>Number(i.dataset.s));
+  if(!x.length&&!sx.length){$('#x-err').textContent='Anh chọn ít nhất một nội dung.';return}
+  try{localStorage.setItem(XK,JSON.stringify({x,s:sx}))}catch(_){}
+  const y=$('#x-year').checked&&!$('#x-yearrow').hidden?$('#tk-y').value:'';
+  const ts=y?tasks().filter(t=>tkYear(t)===y):tasks(),yd=y?'nhiệm vụ năm '+y:'';
+  const sh=[];
+  if(x.includes('week'))sh.push(shWeek(monday(calDay||today())));
+  if(x.includes('tasks'))sh.push(shTasks(ts,yd));
+  if(x.includes('reps'))sh.push(shReps([...R.values()],''));
+  if(x.includes('devs'))sh.push(shDevs(devs(),''));
+  if(x.includes('cts'))sh.push(shCts(cts(),''));
+  if(sx.length)sh.push(shSum(sx,ts,yd));
+  $('#dX').close();
+  xl((sh.length===1&&!x.length?'tong-hop_':'so-tay-van-phong_')+stamp()+'.xlsx',sh);
+});
 $('#bak').onclick=()=>save('sao-luu-so-tay_'+stamp()+'.json',JSON.stringify({app:'so-tay-van-phong',v:4,ngay:today(),tasks:tasks(),reports:[...R.values()],devices:devs(),events:evs(),contacts:cts()},null,1),'application/json','Không tải được tệp, tôi đã chép nội dung sao lưu. Anh dán vào một tệp văn bản để giữ.');
 let pending=null;
 $('#restoreFile').addEventListener('change',async e=>{
@@ -1284,19 +1343,22 @@ function shDevs(list,desc){
     rows:list.map((d,i)=>[i+1,d.ma,d.loai,d.ten,d.serial,qty(d),d.viTri,d.nguoiDung,d.namSD?Number(d.namSD):'',d.nguon,d.tinhTrang||'Đang dùng tốt',fmt(d.ngayKT),fmt(d.baoHanh),d.ghiChu]),
     foot:[`Tổng số: ${list.length} dòng, ${sumQ(list)} chiếc.`]};
 }
-function shSum(){
-  const ts=tasks(),rs=[...R.values()],ds=devs(),pc=(n,t)=>t?Math.round(n*100/t)+'%':'0%';
+function shSum(sel,tsIn,desc){
+  const ts=tsIn||tasks(),rs=[...R.values()],ds=devs(),pc=(n,t)=>t?Math.round(n*100/t)+'%':'0%';
   const grp=(a,f)=>{const o={};a.forEach(x=>{const k=f(x);(o[k]=o[k]||[]).push(x)});return Object.entries(o).sort((x,y)=>y[1].length-x[1].length)};
   const tRow=([k,it])=>[k,it.length,it.filter(t=>t.tinhTrang==='Hoàn thành').length,it.filter(t=>t.tinhTrang!=='Hoàn thành'&&stOf(t)!=='Quá hạn').length,it.filter(t=>stOf(t)==='Quá hạn').length];
   const tc=[['Nội dung',34],['Tổng',10,'c'],['Hoàn thành',12,'c'],['Đang thực hiện',14,'c'],['Quá hạn',12,'c']];
-  return {name:'Tổng hợp',title:'BẢNG TỔNG HỢP',sub:subOf(''),blocks:[
+  const ROMAN=['I','II','III','IV','V','VI'];
+  const B=[
     {title:'I. NHIỆM VỤ THEO TÌNH TRẠNG',cols:[['Tình trạng',34],['Số lượng',10,'c'],['Tỷ lệ',12,'c']],rows:['Hoàn thành','Đang làm','Chưa làm','Đề nghị điều chỉnh','Quá hạn'].map(s=>{const n=ts.filter(t=>stOf(t)===s).length;return [s,n,pc(n,ts.length)]}).concat([['Cộng',ts.length,ts.length?'100%':'0%']])},
     {title:'II. NHIỆM VỤ THEO CƠ QUAN CHỦ TRÌ',cols:tc,rows:grp(ts,t=>t.chuTri||'Chưa có chủ trì').map(tRow)},
     {title:'III. NHIỆM VỤ THEO LĨNH VỰC',cols:tc,rows:grp(ts,t=>t.linhVuc||'Chưa chọn lĩnh vực').map(tRow)},
     {title:'IV. LỊCH BÁO CÁO ĐỊNH KỲ',cols:[['Tình trạng',34],['Số lượng',10,'c']],rows:['Quá hạn','Đến hạn 7 ngày','Còn hạn','Đã nộp','Chưa có hạn'].map(s=>[s,rs.filter(r=>repSt(r)===s).length])},
     {title:'V. TRANG THIẾT BỊ THEO LOẠI (số chiếc)',cols:[['Loại thiết bị',34],['Tổng',10,'c'],['Đang dùng tốt',12,'c'],['Hỏng, đang sửa',14,'c'],['Trong kho',12,'c'],['Chờ thanh lý',12,'c']],rows:LOAI.map(l=>{const it=ds.filter(d=>d.loai===l&&d.tinhTrang!=='Đã thanh lý'),s=x=>sumQ(it.filter(d=>(d.tinhTrang||'Đang dùng tốt')===x));return [l,sumQ(it),s('Đang dùng tốt'),s('Hỏng cần sửa')+s('Đang sửa chữa'),s('Trong kho'),s('Chờ thanh lý')]}).filter(r=>r[1])},
     {title:'VI. TRANG THIẾT BỊ THEO TÌNH TRẠNG (số chiếc)',cols:[['Tình trạng',34],['Số lượng',10,'c']],rows:DST.map(s=>[s,sumQ(ds.filter(d=>(d.tinhTrang||'Đang dùng tốt')===s))])}
-  ]};
+  ];
+  const pick=(sel||[0,1,2,3,4,5]).slice().sort().map(i=>B[i]).filter(Boolean).map((b,i)=>({...b,title:ROMAN[i]+'. '+b.title.replace(/^[IVX]+\. /,'')}));
+  return {name:'Tổng hợp',title:'BẢNG TỔNG HỢP',sub:subOf(desc||''),blocks:pick};
 }
 async function xl(filename,sheets){
   if(!ready()){toast('Sổ đang tải, anh chờ giây lát.');return}
@@ -1423,10 +1485,12 @@ const telA=n=>n?`<a href="tel:${esc(n.replace(/[^\d+]/g,''))}">${esc(n)}</a>`:''
 function filtCts(){
   const q=$('#cq').value.trim().toLowerCase(),g=$('#cg').value;
   const list=cts().filter(c=>(!g||(c.nhom||'Khác')===g)&&(!q||[c.hoTen,c.chucVu,c.donVi,c.dienThoai,c.dienThoai2,c.email].join(' ').toLowerCase().includes(q)));
-  list.sort((a,b)=>NHOM.indexOf(a.nhom||'Khác')-NHOM.indexOf(b.nhom||'Khác')||String(a.donVi||'').localeCompare(String(b.donVi||''),'vi')||String(a.hoTen).localeCompare(String(b.hoTen),'vi'));
+  const gi=g=>{const i=NHOM.indexOf(g||'Khác');return i<0?NHOM.length-1.5:i};
+  list.sort((a,b)=>gi(a.nhom)-gi(b.nhom)||String(a.nhom||'').localeCompare(String(b.nhom||''),'vi')||String(a.donVi||'').localeCompare(String(b.donVi||''),'vi')||String(a.hoTen).localeCompare(String(b.hoTen),'vi'));
   return {list,desc:[g&&'nhóm: '+g,q&&'tìm: '+q].filter(Boolean).join('; ')};
 }
 function rCts(){
+  const gs=[...NHOM.slice(0,-1),...new Set(cts().map(c=>c.nhom).filter(g=>g&&!NHOM.includes(g))),'Khác'],gc=$('#cg').value;$('#cg').innerHTML='<option value="">Tất cả</option>'+gs.map(x=>`<option ${x===gc?'selected':''}>${esc(x)}</option>`).join('');
   const {list}=filtCts(),none=ready()&&C.size===0;
   $('#c-empty').innerHTML=!ready()?loadingRow():none?'<div class="empty">Danh bạ còn trống. Anh ghi số điện thoại của lãnh đạo, các cơ quan, chi bộ để tra nhanh.<br><button class="pri" data-add="c">Thêm liên hệ</button></div>':'';
   $('#c-table').style.display=none||!ready()?'none':'';
@@ -1438,14 +1502,23 @@ function rCts(){
 }
 ['#cq','#cg'].forEach(s=>$(s).addEventListener('input',rCts));
 $('#cg').innerHTML='<option value="">Tất cả</option>'+NHOM.map(x=>`<option>${esc(x)}</option>`).join('');
-$('#c-nhom').innerHTML=NHOM.map(x=>`<option>${esc(x)}</option>`).join('');
+const OTHER='__khac';
+function pickSet(selId,opts,val,blank){
+  const sel=$('#'+selId),inp=$('#'+sel.dataset.other),known=opts.includes(val);
+  sel.innerHTML=(blank?`<option value="">${blank}</option>`:'')+opts.map(x=>`<option>${esc(x)}</option>`).join('')+`<option value="${OTHER}">Khác (nhập tay)…</option>`;
+  sel.value=!val?(blank?'':opts[0]):known?val:OTHER;inp.value=known?'':(val||'');inp.hidden=sel.value!==OTHER;
+}
+function pickGet(selId){const sel=$('#'+selId);return sel.value===OTHER?$('#'+sel.dataset.other).value.trim():sel.value}
+document.addEventListener('change',e=>{const sel=e.target.closest('select[data-other]');if(!sel)return;const inp=$('#'+sel.dataset.other);inp.hidden=sel.value!==OTHER;if(!inp.hidden){inp.focus()}});
+const unitOpts=()=>[...new Set([...agencies(),...cts().map(c=>c.donVi).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'vi'));
 const cid=k=>'#c-'+k.toLowerCase();
 let editC=null;
 function openCt(o){
   if(!ready()){toast('Sổ đang tải, anh chờ giây lát.');return}
   editC=o&&o.id?o:null;const v=o||{};
   CF.forEach(k=>{$(cid(k)).value=v[k]??''});
-  if(!editC)$('#c-nhom').value=v.nhom||$('#cg').value||'Lãnh đạo Đảng ủy';
+  pickSet('c-donvi-s',unitOpts(),v.donVi||'','Chọn cơ quan, đơn vị');
+  pickSet('c-nhom-s',NHOM,editC?(v.nhom||'Khác'):(v.nhom||$('#cg').value||NHOM[0]));
   $('#dC-h').textContent=editC?'Sửa liên hệ':'Thêm liên hệ';
   $('#c-del').hidden=!editC;$('#c-delask').hidden=true;$('#c-err').textContent='';
   $('#dC').showModal();$('#c-hoten').focus();
@@ -1454,7 +1527,9 @@ $('#fC').addEventListener('submit',async ev=>{
   ev.preventDefault();
   const o=editC?{...editC}:{id:nid(),createdAt:Date.now()};
   CF.forEach(k=>{o[k]=$(cid(k)).value.trim()});
+  o.donVi=pickGet('c-donvi-s');o.nhom=pickGet('c-nhom-s')||'Khác';
   const err=$('#c-err');
+  if($('#c-donvi-s').value===OTHER&&!o.donVi){err.textContent='Anh nhập tên cơ quan, đơn vị.';$('#c-donvi').focus();return}
   if(!o.hoTen){err.textContent='Anh ghi họ tên hoặc tên cơ quan.';$('#c-hoten').focus();return}
   for(const k of ['dienThoai','dienThoai2'])if(o[k]&&!/^[\d+ .()-]{6,20}$/.test(o[k])){err.textContent='Số điện thoại chỉ gồm chữ số, dấu cách, dấu chấm hoặc gạch.';$(cid(k)).focus();return}
   if(o.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email)){err.textContent='Địa chỉ thư điện tử chưa đúng.';$('#c-email').focus();return}
