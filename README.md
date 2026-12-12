@@ -5,6 +5,7 @@
 ## Chức năng
 
 - **Tổng quan:** số nhiệm vụ đang theo dõi, quá hạn, đến hạn trong 7 ngày; việc cần đôn đốc; báo cáo sắp đến hạn; nhịp làm việc hằng ngày, thứ Sáu, cuối tháng.
+- **Lịch công tác:** lịch tháng và lịch tuần (trình bày như lịch công tác tuần), hiện kèm hạn nhiệm vụ và hạn nộp báo cáo, xuất lịch tuần ra Excel.
 - **Sổ nhiệm vụ:** ghi đủ 5 yếu tố (chủ trì, nội dung, phối hợp, thời hạn, sản phẩm), lọc, xuất Excel dạng sổ theo bộ lọc đang chọn.
 - **Lịch báo cáo:** 12 tháng tới; bấm "Đã nộp" để chuyển sang kỳ sau.
 - **Thống kê:** biểu đồ nhiệm vụ theo tình trạng, theo tháng, theo cơ quan chủ trì, theo lĩnh vực; lịch báo cáo; thiết bị. Bấm vào biểu đồ để xem danh sách chi tiết và xuất ra Excel.
@@ -26,3 +27,7 @@ Lần đầu mở trên một máy, ứng dụng yêu cầu tạo tên đăng nh
 ## Lưu ý bảo mật
 
 Sổ chỉ ghi trích yếu, số hiệu, hạn và tình trạng. Không ghi nội dung tài liệu mật, tài liệu nhân sự chưa công bố, mật khẩu hay khóa bí mật.
+
+## Bản quyền
+
+Phần mềm thuộc bản quyền của Đảng ủy phường Hạc Thành. Liên hệ: đồng chí Hoàng Khắc Định.
