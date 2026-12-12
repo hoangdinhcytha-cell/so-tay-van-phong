@@ -33,6 +33,8 @@ Sổ chỉ ghi trích yếu, số hiệu, hạn và tình trạng. Không ghi n�
 
 Mục Tham mưu cho mỗi người tự nhập vị trí công tác và các nội dung được giao theo quy chế làm việc, văn bản phân công: lĩnh vực, nội dung, căn cứ, sản phẩm, vai trò. Danh mục lưu trong sổ của người dùng (có trong bản sao lưu và đồng bộ Drive), nên ai dùng phần mềm cũng có danh mục riêng. Khi danh mục trống có thể nạp danh mục gợi ý để sửa lại. Từ mỗi việc có thể bấm "Tạo nhiệm vụ" để ghi vào sổ nhiệm vụ, và xuất danh mục ra Excel.
 
+Nút "Dán danh sách nhiệm vụ" nhận nguyên đoạn nhiệm vụ chép từ quyết định phân công hoặc quy chế: phần mềm tách từng việc theo dòng hoặc dấu gạch đầu dòng, gợi ý lĩnh vực và vai trò, người dùng kiểm tra rồi bấm thêm. Có thể gửi danh sách qua đường dẫn dạng `#tm-nhap=...`; mở đường dẫn sẽ hiện bảng kiểm tra trước khi thêm, không tự ghi vào sổ.
+
 ## Tệp đính kèm nhiệm vụ
 
 Mỗi nhiệm vụ có thể đính kèm tệp (tối đa 20 MB một tệp). Khi chưa bật đồng bộ, tệp chỉ lưu trong trình duyệt của máy đang dùng. Không đính kèm văn bản mật.

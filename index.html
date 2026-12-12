@@ -70,6 +70,10 @@ section.view{display:none}section.view.on{display:block}
 .check label{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;min-height:40px;margin:0;cursor:pointer}
 .check input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--blue)}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}
+.ti-row{display:grid;grid-template-columns:auto minmax(150px,1fr) minmax(0,3fr) minmax(140px,1fr);gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
+.ti-row textarea{min-height:60px}
+@media(max-width:700px){.ti-row{grid-template-columns:auto minmax(0,1fr)}.ti-row>:nth-child(n+3){grid-column:2}}
+
 .tools .f{flex:1 1 180px}
 table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
 th{text-align:left;font-size:13px;color:#fff;background:var(--blue);font-weight:600;padding:10px 10px}
@@ -392,6 +396,7 @@ a.tep-dl{text-decoration:none}
     <div class="tools">
       <div class="f" style="flex:1;min-width:240px"><label for="tm-vitri">Vị trí công tác của tôi</label><input id="tm-vitri" placeholder="Ví dụ: chuyên viên Văn phòng Đảng ủy, phụ trách …"></div>
       <button class="pri" id="tm-add">Thêm việc tham mưu</button>
+      <button id="tm-paste">Dán danh sách nhiệm vụ</button>
       <button id="tm-x">Xuất Excel danh mục</button>
     </div>
     <div id="tm-empty"></div>
@@ -625,6 +630,25 @@ a.tep-dl{text-decoration:none}
     <button type="button" id="x-none">Bỏ chọn</button>
     <span class="sp"></span>
     <button type="button" id="x-cancel">Đóng</button>
+  </div>
+</form></dialog>
+
+<dialog id="dTI" style="max-width:900px"><form id="fTI" novalidate>
+  <h2>Nhập nhanh danh sách nhiệm vụ được giao</h2>
+  <div id="ti-step1">
+    <p class="hint">Dán nội dung nhiệm vụ từ quy chế hoặc văn bản phân công. Mỗi nhiệm vụ một dòng, hoặc mở đầu bằng dấu gạch đầu dòng.</p>
+    <textarea id="ti-text" rows="9" placeholder="- Tham mưu công tác …&#10;- Thực hiện …"></textarea>
+  </div>
+  <div id="ti-step2" hidden>
+    <p class="hint">Kiểm tra lại lĩnh vực và vai trò của từng việc, bỏ chọn việc không muốn thêm.</p>
+    <div class="fg"><div class="w"><label for="ti-cancu">Căn cứ chung (nếu có)</label><input id="ti-cancu" placeholder="Ví dụ: Quyết định phân công số …; Quy chế làm việc của Văn phòng"></div></div>
+    <div id="ti-list"></div>
+  </div>
+  <p class="err" id="ti-err"></p>
+  <div class="acts">
+    <button type="submit" class="pri" id="ti-go">Tách thành từng việc</button>
+    <button type="button" id="ti-back" hidden>Sửa nội dung dán</button>
+    <button type="button" id="ti-cancel">Đóng</button>
   </div>
 </form></dialog>
 
@@ -907,6 +931,7 @@ async function initStore(){
 const VIEWS=['tong-quan','lich-cong-tac','nhiem-vu','lich-bao-cao','thong-ke','thiet-bi','tham-muu','danh-ba','mau-van-ban','du-lieu'];
 let view='tong-quan';
 function route(){
+  if(location.hash.startsWith('#tm-nhap=')){tmPending=tmFromHash(location.hash.slice(9));history.replaceState(null,'','#tham-muu')}
   const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'tong-quan';
   document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+view));
   document.querySelectorAll('.side a').forEach(a=>{if(a.getAttribute('href')==='#'+view){a.setAttribute('aria-current','page');$('#crumb').textContent=a.textContent.trim()}else a.removeAttribute('aria-current')});
@@ -1078,6 +1103,7 @@ const tmList=()=>[...M.values()].filter(x=>x.loai!=='vitri').sort((a,b)=>(a.linh
 const tmViTri=()=>M.get('vitri');
 const lvNames=()=>{const s=new Set(tmList().map(x=>x.linhVuc).filter(Boolean));return s.size?[...s]:LV.map(r=>r[0])};
 function rTm(){
+  if(tmPending&&ready()){const p=tmPending;tmPending=null;setTimeout(()=>tiOpen(p.items,p.cancu),0)}
   const l=tmList(),vt=tmViTri();
   const inp=$('#tm-vitri');if(document.activeElement!==inp)inp.value=vt?vt.noiDung||'':'';
   $('#tm-table').hidden=!l.length;
@@ -1120,6 +1146,47 @@ function shTm(){
   return {name:'Danh mục tham mưu',title:'DANH MỤC VIỆC THAM MƯU',sub:(vt&&vt.noiDung?'Vị trí: '+vt.noiDung+' · ':'')+'xuất ngày '+fmt(today()),
     cols:[['STT',6,'c'],['Lĩnh vực',24],['Nội dung được giao',44],['Căn cứ (quy chế, phân công)',32],['Sản phẩm',28],['Vai trò',20],['Ghi chú',20]],
     rows:tmList().map((x,i)=>[i+1,x.linhVuc,x.noiDung,x.canCu,x.sanPham,x.vaiTro,x.ghiChu])};
+}
+
+/* nhập nhanh danh sách nhiệm vụ */
+const TI_LV=[[['chuyển đổi số','công nghệ thông tin','quản trị mạng','máy vi tính','mạng lan','internet','phần mềm','điều hành tác nghiệp','cổng thông tin'],'Chuyển đổi số, công nghệ thông tin'],[['cơ yếu','bảo mật','chứng thư','mật mã'],'Cơ yếu, bảo mật'],[['phòng họp','hội nghị','lễ tân','ma két','maket'],'Hội nghị'],[['văn thư','phát hành','phô tô','lưu trữ','văn bản đến'],'Văn thư, lưu trữ'],[['tổ chức đảng','chi bộ','đảng bộ trực thuộc'],'Tổ chức đảng trực thuộc'],[['thẩm định'],'Thẩm định văn bản'],[['báo cáo','tổng hợp'],'Tổng hợp, báo cáo'],[['chương trình','kế hoạch công tác'],'Chương trình, kế hoạch'],[['đơn thư','tài chính','đảng phí'],'Đơn thư, tài chính đảng']];
+const tiC=t=>String(t).toLowerCase().normalize('NFC').replace(/\s+/g,'');
+const tiLv=t=>{const c=tiC(t);for(const [ks,n] of TI_LV)if(ks.some(k=>c.includes(tiC(k))))return n;return 'Nhiệm vụ khác'};
+const tiVt=t=>{const c=tiC(t);return c.startsWith('thammưu')?'Chủ trì tham mưu':(c.startsWith('cùng')||c.startsWith('phốihợp'))?'Phối hợp':c.startsWith('theodõi')?'Theo dõi, đôn đốc':'Trực tiếp thực hiện'};
+function tiSplit(txt){
+  return String(txt).normalize('NFC').replace(/\r/g,'').replace(/(^|\n)\s*[-–•*+]\s*/g,'\n').replace(/\s*[-–•]\s+(?=\p{Lu})/gu,'\n').replace(/[;.]\s+(?=\d+[.)]\s)/g,'.\n')
+    .split(/\n+/).map(x=>x.replace(/^\s*(?:\d+[.)]|[a-zđ][)])\s*/i,'').replace(/\s+/g,' ').replace(/\s*\.{3,}\s*$/,'').trim()).filter(x=>x.length>3);
+}
+function tiShow(items,cancu){
+  $('#ti-step1').hidden=true;$('#ti-step2').hidden=false;$('#ti-back').hidden=false;$('#ti-go').textContent='Thêm vào danh mục';$('#ti-err').textContent='';
+  if(cancu!=null)$('#ti-cancu').value=cancu;
+  const lvs=[...new Set([...lvNames(),...LV.map(r=>r[0]),'Tổ chức đảng trực thuộc','Hội nghị','Nhiệm vụ khác'])];
+  $('#ti-list').innerHTML=`<datalist id="ti-lvl">${lvs.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`+items.map((it,i)=>`<div class="ti-row" data-i="${i}"><input type="checkbox" checked aria-label="Thêm việc ${i+1}"><input class="ti-lv" list="ti-lvl" value="${esc(it.linhVuc||tiLv(it.noiDung))}" aria-label="Lĩnh vực"><textarea class="ti-nd" aria-label="Nội dung">${esc(it.noiDung)}</textarea><select class="ti-vt" aria-label="Vai trò">${VAITRO.map(v=>`<option${v===(it.vaiTro||tiVt(it.noiDung))?' selected':''}>${v}</option>`).join('')}</select></div>`).join('');
+}
+function tiOpen(items,cancu){
+  if(!ready()){toast('Sổ đang tải, anh chờ giây lát.');return}
+  $('#ti-step1').hidden=false;$('#ti-step2').hidden=true;$('#ti-back').hidden=true;$('#ti-go').textContent='Tách thành từng việc';$('#ti-err').textContent='';$('#ti-cancu').value='';
+  $('#dTI').showModal();
+  if(items&&items.length)tiShow(items,cancu);else{$('#ti-text').focus()}
+}
+$('#tm-paste').onclick=()=>tiOpen();
+$('#ti-cancel').onclick=()=>$('#dTI').close();
+$('#ti-back').onclick=()=>{$('#ti-step1').hidden=false;$('#ti-step2').hidden=true;$('#ti-back').hidden=true;$('#ti-go').textContent='Tách thành từng việc'};
+$('#fTI').addEventListener('submit',async e=>{
+  e.preventDefault();const err=$('#ti-err');
+  if(!$('#ti-step1').hidden){const l=tiSplit($('#ti-text').value);if(!l.length){err.textContent='Anh dán nội dung nhiệm vụ vào ô trên.';return}tiShow(l.map(noiDung=>({noiDung})));return}
+  const rows=[...document.querySelectorAll('#ti-list .ti-row')].filter(r=>r.querySelector('input[type=checkbox]').checked);
+  if(!rows.length){err.textContent='Anh chọn ít nhất một việc.';return}
+  const cc=$('#ti-cancu').value.trim();let n=0,t=Date.now();
+  $('#ti-go').disabled=true;
+  for(const r of rows){const nd=r.querySelector('.ti-nd').value.trim();if(!nd)continue;if(await put('m',{id:nid(),createdAt:t+(n),linhVuc:r.querySelector('.ti-lv').value.trim(),noiDung:nd,canCu:cc,sanPham:'',vaiTro:r.querySelector('.ti-vt').value,ghiChu:''}))n++}
+  $('#ti-go').disabled=false;$('#dTI').close();$('#ti-text').value='';toast('Đã thêm '+n+' việc vào danh mục tham mưu.');
+});
+let tmPending=null;
+function tmFromHash(h){
+  try{const b=h.replace(/-/g,'+').replace(/_/g,'/');const bin=atob(b+'==='.slice((b.length+3)%4));const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))));
+    const items=(o.items||[]).filter(x=>x&&typeof x.noiDung==='string'&&x.noiDung.trim()).slice(0,60).map(x=>({noiDung:String(x.noiDung).slice(0,800),linhVuc:String(x.linhVuc||'').slice(0,80),vaiTro:VAITRO.includes(x.vaiTro)?x.vaiTro:''}));
+    return items.length?{items,cancu:String(o.canCu||'').slice(0,200)}:null}catch(e){return null}
 }
 $('#tm-x').onclick=()=>{if(!tmList().length){toast('Danh mục chưa có việc nào.');return}xl('danh-muc-tham-muu_'+stamp()+'.xlsx',[shTm()])};
 
