@@ -5,11 +5,13 @@
 ## Chức năng
 
 - **Tổng quan:** số nhiệm vụ đang theo dõi, quá hạn, đến hạn trong 7 ngày; việc cần đôn đốc; báo cáo sắp đến hạn; nhịp làm việc hằng ngày, thứ Sáu, cuối tháng.
-- **Sổ nhiệm vụ:** ghi đủ 5 yếu tố (chủ trì, nội dung, phối hợp, thời hạn, sản phẩm), lọc, xuất CSV mở bằng Excel.
+- **Sổ nhiệm vụ:** ghi đủ 5 yếu tố (chủ trì, nội dung, phối hợp, thời hạn, sản phẩm), lọc, xuất Excel dạng sổ theo bộ lọc đang chọn.
 - **Lịch báo cáo:** 12 tháng tới; bấm "Đã nộp" để chuyển sang kỳ sau.
+- **Thống kê:** biểu đồ nhiệm vụ theo tình trạng, theo tháng, theo cơ quan chủ trì, theo lĩnh vực; lịch báo cáo; thiết bị. Bấm vào biểu đồ để xem danh sách chi tiết và xuất ra Excel.
+- **Thiết bị:** sổ theo dõi trang thiết bị (máy tính, máy in, máy scan, màn hình, bàn ghế, tủ, thiết bị hội nghị trực tuyến, loa, micro, âm ly, bục, tượng, tivi, máy chiếu, màn chiếu…) với vị trí, người dùng, số lượng, tình trạng, bảo hành.
 - **Tham mưu:** quy trình 5 bước, danh mục 9 lĩnh vực.
 - **Mẫu văn bản:** báo cáo tháng tự lập từ sổ, dàn ý tờ trình, công văn đôn đốc, kế hoạch.
-- **Dữ liệu:** tải bản sao lưu (JSON) và khôi phục.
+- **Dữ liệu:** xuất Excel dạng sổ (nhiệm vụ, lịch báo cáo, thiết bị, bảng tổng hợp); tải bản sao lưu (JSON) và khôi phục.
 
 ## Cách dùng
 
