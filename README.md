@@ -29,6 +29,10 @@ Lần đầu mở trên một máy, ứng dụng yêu cầu tạo tên đăng nh
 
 Sổ chỉ ghi trích yếu, số hiệu, hạn và tình trạng. Không ghi nội dung tài liệu mật, tài liệu nhân sự chưa công bố, mật khẩu hay khóa bí mật.
 
+## Danh mục tham mưu cá nhân
+
+Mục Tham mưu cho mỗi người tự nhập vị trí công tác và các nội dung được giao theo quy chế làm việc, văn bản phân công: lĩnh vực, nội dung, căn cứ, sản phẩm, vai trò. Danh mục lưu trong sổ của người dùng (có trong bản sao lưu và đồng bộ Drive), nên ai dùng phần mềm cũng có danh mục riêng. Khi danh mục trống có thể nạp danh mục gợi ý để sửa lại. Từ mỗi việc có thể bấm "Tạo nhiệm vụ" để ghi vào sổ nhiệm vụ, và xuất danh mục ra Excel.
+
 ## Tệp đính kèm nhiệm vụ
 
 Mỗi nhiệm vụ có thể đính kèm tệp (tối đa 20 MB một tệp). Khi chưa bật đồng bộ, tệp chỉ lưu trong trình duyệt của máy đang dùng. Không đính kèm văn bản mật.
