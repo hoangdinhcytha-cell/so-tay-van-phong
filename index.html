@@ -218,6 +218,11 @@ table{border-radius:0;border:1px solid #dcdcdc}
 .tep-dl{display:flex;align-items:center;gap:6px;width:100%;min-height:32px;margin:2px 0;padding:2px 8px;border:1px solid #d6d6d6;border-radius:4px;background:#fff;color:#a50e16;font-size:13px;text-align:start;overflow-wrap:anywhere}
 .tep-dl:hover{background:#fff4f4;border-color:#a50e16}
 .tep-dl svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.tep-link{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.tep-link #t-lk{flex:2 1 240px}.tep-link #t-lkn{flex:1 1 160px}
+a.tep-dl{text-decoration:none}
+.tep-list .btnl{display:inline-flex;align-items:center;min-height:34px;padding:0 10px;border:1px solid #ccc;border-radius:6px;color:#a50e16;text-decoration:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -515,7 +520,8 @@ table{border-radius:0;border:1px solid #dcdcdc}
     <div class="w"><label for="t-ketqua">Văn bản kết quả (số, ngày)</label><input id="t-ketqua" placeholder="Bắt buộc khi đánh dấu Hoàn thành"></div>
     <div class="w"><label for="t-ghichu">Ghi chú, tiến độ</label><textarea id="t-ghichu"></textarea></div>
     <div class="w tep"><label for="t-file">Tệp đính kèm</label>
-      <div class="tep-bar"><label class="btn" for="t-file">Tải tệp lên</label><input id="t-file" type="file" multiple class="vh"><small>Mỗi tệp tối đa 20 MB. Tệp chỉ lưu trong trình duyệt máy này. Không đính kèm văn bản mật.</small></div>
+      <div class="tep-bar"><label class="btn" for="t-file">Tải tệp lên</label><input id="t-file" type="file" multiple class="vh"><button type="button" id="t-drive">Mở thư mục Google Drive</button><small>Tệp tải lên ở đây chỉ có trên máy này (tối đa 20 MB). Muốn mở ở máy khác, anh để tệp trên Google Drive rồi gắn liên kết bên dưới. Không đưa văn bản mật lên.</small></div>
+      <div class="tep-link"><input id="t-lk" type="url" placeholder="Dán liên kết Google Drive của tệp" aria-label="Liên kết Google Drive"><input id="t-lkn" placeholder="Tên tệp (không bắt buộc)" aria-label="Tên tệp"><button type="button" id="t-lkadd">Gắn liên kết</button></div>
       <ul class="tep-list" id="t-tep"></ul>
     </div>
   </div>
@@ -961,7 +967,7 @@ function rTasks(){
   const none=ready()&&T.size===0;
   $('#t-empty').innerHTML=!ready()?loadingRow():none?'<div class="empty">Sổ chưa có nhiệm vụ. Anh bắt đầu bằng việc ghi các nhiệm vụ đang được giao.<br><button class="pri" data-add="t">Thêm nhiệm vụ</button></div>':'';
   $('#t-table').style.display=none||!ready()?'none':'';
-  $('#t-body').innerHTML=list.map(t=>{const miss=[!t.han&&'hạn',!t.sanPham&&'sản phẩm',!t.chuTri&&'chủ trì'].filter(Boolean);return `<tr data-t="${esc(t.id)}" tabindex="0"><td>${esc(t.ma)}</td><td>${esc(t.noiDung)}<small>${esc(t.nguon||'')}${miss.length?` · <span class="p-warn">thiếu ${miss.join(', ')}</span>`:''}</small></td><td>${esc(t.chuTri||'')}${t.phoiHop?`<small>Phối hợp: ${esc(t.phoiHop)}</small>`:''}</td><td>${esc(fmt(t.han))}<small>${t.tinhTrang==='Hoàn thành'?'':dueLabel(t.han)}</small></td><td>${stPill(stOf(t))}${t.ketQua?`<small>${esc(t.ketQua)}</small>`:''}</td><td class="tep-cell">${(t.tep||[]).map(f=>`<button type="button" class="tep-dl" data-tdl="${esc(f.id)}" title="Tải về ${esc(f.name)} (${kb(f.size)})"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>${esc(f.name)}</button>`).join('')}</td></tr>`}).join('');
+  $('#t-body').innerHTML=list.map(t=>{const miss=[!t.han&&'hạn',!t.sanPham&&'sản phẩm',!t.chuTri&&'chủ trì'].filter(Boolean);return `<tr data-t="${esc(t.id)}" tabindex="0"><td>${esc(t.ma)}</td><td>${esc(t.noiDung)}<small>${esc(t.nguon||'')}${miss.length?` · <span class="p-warn">thiếu ${miss.join(', ')}</span>`:''}</small></td><td>${esc(t.chuTri||'')}${t.phoiHop?`<small>Phối hợp: ${esc(t.phoiHop)}</small>`:''}</td><td>${esc(fmt(t.han))}<small>${t.tinhTrang==='Hoàn thành'?'':dueLabel(t.han)}</small></td><td>${stPill(stOf(t))}${t.ketQua?`<small>${esc(t.ketQua)}</small>`:''}</td><td class="tep-cell">${(t.tep||[]).map(f=>f.link?`<a class="tep-dl" href="${esc(f.link)}" target="_blank" rel="noopener noreferrer" title="Mở trên Google Drive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>${esc(f.name)}</a>`:`<button type="button" class="tep-dl" data-tdl="${esc(f.id)}" title="Tải về ${esc(f.name)} (${kb(f.size)})"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>${esc(f.name)}</button>`).join('')}</td></tr>`}).join('');
   $('#t-count').textContent=ready()&&T.size?`Hiện ${list.length}/${T.size} nhiệm vụ. Bấm vào một dòng để sửa.`:'';
 }
 ['#q','#fs','#fc'].forEach(s=>$(s).addEventListener('input',rTasks));
@@ -1075,7 +1081,7 @@ const tepPut=o=>tepTx('readwrite',st=>{st.put(o)});
 const tepDel=id=>tepTx('readwrite',st=>{st.delete(id)});
 const tepDelTask=tid=>tepTx('readwrite',st=>{const r=st.index('task').openCursor(IDBKeyRange.only(tid));r.onsuccess=()=>{const c=r.result;if(c){c.delete();c.continue()}}});
 const kb=n=>n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
-function rTep(){$('#t-tep').innerHTML=tepCur.length?tepCur.map(f=>`<li><span class="nm">${esc(f.name)}</span><small>${kb(f.size)}</small><button type="button" data-tdl="${esc(f.id)}">Tải về</button><button type="button" class="del" data-trm="${esc(f.id)}">Gỡ</button></li>`).join(''):'<li class="mut">Chưa có tệp nào.</li>'}
+function rTep(){$('#t-tep').innerHTML=tepCur.length?tepCur.map(f=>f.link?`<li><span class="nm">${esc(f.name)}</span><small>Google Drive</small><a class="btnl" href="${esc(f.link)}" target="_blank" rel="noopener noreferrer">Mở</a><button type="button" class="del" data-trm="${esc(f.id)}">Gỡ</button></li>`:`<li><span class="nm">${esc(f.name)}</span><small>${kb(f.size)}</small><button type="button" data-tdl="${esc(f.id)}">Tải về</button><button type="button" class="del" data-trm="${esc(f.id)}">Gỡ</button></li>`).join(''):'<li class="mut">Chưa có tệp nào.</li>'}
 function tepStart(t,isNew){tepOwner=t.id;tepNew=isNew;tepSaved=false;tepChanged=false;tepCur=(t.tep||[]).slice();rTep()}
 $('#t-file').addEventListener('change',async e=>{
   const fs=[...e.target.files];e.target.value='';
@@ -1093,8 +1099,12 @@ $('#t-tep').addEventListener('click',async e=>{
   if(dl)tepDown(dl.dataset.tdl);
   if(rm){const id=rm.dataset.trm;try{await tepDel(id)}catch(err){}tepCur=tepCur.filter(f=>f.id!==id);tepChanged=true;rTep()}
 });
+const okLink=u=>{try{const x=new URL(u);return x.protocol==='https:'&&/^(drive|docs)\.google\.com$/.test(x.hostname)}catch(e){return false}};
+$('#t-lkadd').onclick=()=>{const u=$('#t-lk').value.trim();if(!okLink(u)){toast('Anh dán liên kết bắt đầu bằng https://drive.google.com hoặc https://docs.google.com.');$('#t-lk').focus();return}
+  tepCur.push({id:nid(),name:$('#t-lkn').value.trim()||'Tệp trên Google Drive',link:u,at:Date.now()});tepChanged=true;$('#t-lk').value='';$('#t-lkn').value='';rTep()};
+$('#t-drive').onclick=()=>{let u=localStorage.getItem('sotay-drive')||'';if(!okLink(u)){u=(prompt('Anh dán liên kết thư mục Google Drive dùng để lưu tệp đính kèm (chỉ cần dán một lần trên mỗi máy):')||'').trim();if(!u)return;if(!okLink(u)){toast('Liên kết chưa đúng, cần bắt đầu bằng https://drive.google.com.');return}try{localStorage.setItem('sotay-drive',u)}catch(e){}}window.open(u,'_blank','noopener')};
 async function tepDown(id){try{const f=await tepGet(id);if(!f){toast('Tệp này không còn trong trình duyệt máy này. Tệp chỉ có trên máy đã tải lên.');return}saveBlob(f.name,f.blob instanceof Blob?f.blob:new Blob([f.blob],{type:f.type}))}catch(err){toast('Chưa mở được tệp, anh thử lại.')}}
-$('#t-body').addEventListener('click',e=>{const b=e.target.closest('[data-tdl]');if(!b)return;e.stopPropagation();e.preventDefault();tepDown(b.dataset.tdl)},true);
+$('#t-body').addEventListener('click',e=>{if(e.target.closest('a.tep-dl')){e.stopPropagation();return}const b=e.target.closest('[data-tdl]');if(!b)return;e.stopPropagation();e.preventDefault();tepDown(b.dataset.tdl)},true);
 $('#dT').addEventListener('close',async()=>{
   if(tepSaved)return;
   if(tepNew){if(tepCur.length)try{await tepDelTask(tepOwner)}catch(e){}}
