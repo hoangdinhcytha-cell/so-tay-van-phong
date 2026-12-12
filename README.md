@@ -11,6 +11,7 @@
 - **Thống kê:** biểu đồ nhiệm vụ theo tình trạng, theo tháng, theo cơ quan chủ trì, theo lĩnh vực; lịch báo cáo; thiết bị. Bấm vào biểu đồ để xem danh sách chi tiết và xuất ra Excel.
 - **Thiết bị:** sổ theo dõi trang thiết bị (máy tính, máy in, máy scan, màn hình, bàn ghế, tủ, thiết bị hội nghị trực tuyến, loa, micro, âm ly, bục, tượng, tivi, máy chiếu, màn chiếu…) với vị trí, người dùng, số lượng, tình trạng, bảo hành.
 - **Tham mưu:** quy trình 5 bước, danh mục 9 lĩnh vực.
+- **Danh bạ:** số điện thoại, thư điện tử của lãnh đạo, cơ quan, chi bộ theo nhóm; bấm số để gọi; xuất Excel. Danh bạ chỉ lưu trên trình duyệt, không hiện công khai.
 - **Mẫu văn bản:** báo cáo tháng tự lập từ sổ, dàn ý tờ trình, công văn đôn đốc, kế hoạch.
 - **Dữ liệu:** xuất Excel dạng sổ (nhiệm vụ, lịch báo cáo, thiết bị, bảng tổng hợp); tải bản sao lưu (JSON) và khôi phục.
 
@@ -30,4 +31,4 @@ Sổ chỉ ghi trích yếu, số hiệu, hạn và tình trạng. Không ghi n�
 
 ## Bản quyền
 
-Phần mềm thuộc bản quyền của Đảng ủy phường Hạc Thành. Liên hệ: đồng chí Hoàng Khắc Định.
+Phần mềm thuộc bản quyền của Đảng ủy phường Hạc Thành. Liên hệ: đồng chí Hoàng Khắc Định, điện thoại 0912020565, 0523293666, thư điện tử hoangdinhcytha@gmail.com.

@@ -132,7 +132,9 @@ table.week td.wd{background:var(--soft);white-space:nowrap}table.week td.wd smal
 table.week tr.none{cursor:default}button.mini{min-height:30px;padding:0 8px;font-size:13px;margin-top:6px;display:block}
 .list li.dh{font-weight:700;color:var(--blue);padding:12px 0 4px;border:0}
 .chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin:0 0 12px;cursor:pointer}.chk input{width:18px;height:18px;min-height:0;accent-color:var(--blue)}
-.foot{margin-top:20px;border-top:4px solid var(--gold);background:linear-gradient(135deg,var(--band),var(--band2));color:#fff;padding:18px 0;font-size:14px;text-align:center}.foot p{margin:3px 0}.foot b{color:var(--gold)}
+.foot{margin-top:20px;border-top:4px solid var(--gold);background:linear-gradient(135deg,var(--band),var(--band2));color:#fff;padding:18px 0;font-size:14px;text-align:center}.foot p{margin:3px 0}.foot b{color:var(--gold)}.foot a{color:#fff;text-decoration:underline;text-underline-offset:2px}
+tr.grp td{background:var(--soft);font-weight:700;color:var(--blue);cursor:default}tr.grp{cursor:default}
+td a{color:var(--cblue)}
 body.locked .foot{display:none}
 @media(max-width:600px){.cal-d{min-height:58px;padding:2px}.cal-d .ev,.cal-d .more{display:none}.cal-d .dot{display:block;position:absolute;left:4px;bottom:4px;font-size:11px;background:var(--blue);color:#fff;border-radius:9px;padding:0 6px}#cal-title{font-size:18px;min-width:0}}
 #lock{position:fixed;inset:0;z-index:20;background:var(--bg);border-top:8px solid var(--blue);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:8vh 16px 32px}
@@ -201,6 +203,7 @@ body.locked .band,body.locked #banner,body.locked main{display:none}
       <a href="#tham-muu">Tham mưu</a>
       <a href="#thong-ke">Thống kê</a>
       <a href="#thiet-bi">Thiết bị</a>
+      <a href="#danh-ba">Danh bạ</a>
       <a href="#mau-van-ban">Mẫu văn bản</a>
       <a href="#du-lieu">Dữ liệu</a>
       <span class="sp"></span>
@@ -348,6 +351,22 @@ body.locked .band,body.locked #banner,body.locked main{display:none}
   <p class="hint">Thiết bị cơ yếu, chứng thư số chỉ ghi tên loại và nơi đặt. Không ghi mã khóa, mật khẩu hay thông tin cấu hình bảo mật.</p>
 </section>
 
+<section class="view" id="v-danh-ba">
+  <div class="tools">
+    <div class="f"><label for="cq">Tìm</label><input id="cq" type="search" placeholder="Họ tên, chức vụ, cơ quan, số điện thoại"></div>
+    <div class="f"><label for="cg">Nhóm</label><select id="cg"></select></div>
+    <button class="pri" id="addC">Thêm liên hệ</button>
+    <button id="xC">Xuất Excel danh bạ</button>
+  </div>
+  <div id="c-empty"></div>
+  <table class="stack" id="c-table">
+    <thead><tr><th>Họ tên, chức vụ</th><th>Cơ quan, đơn vị</th><th>Điện thoại</th><th>Thư điện tử</th><th>Ghi chú</th></tr></thead>
+    <tbody id="c-body"></tbody>
+  </table>
+  <p class="hint" id="c-count"></p>
+  <p class="hint">Danh bạ chỉ lưu trên trình duyệt của máy anh, không hiện công khai trên trang. Chỉ ghi số liên hệ công tác.</p>
+</section>
+
 <section class="view" id="v-mau-van-ban">
   <div class="sec" style="margin-top:0">
     <h2>Báo cáo tình hình thực hiện nhiệm vụ tháng</h2>
@@ -404,7 +423,7 @@ body.locked .band,body.locked #banner,body.locked main{display:none}
 </main>
 <footer class="foot"><div class="wrap">
   <p><b>Sổ tay văn phòng</b> · Phần mềm thuộc bản quyền của Đảng ủy phường Hạc Thành</p>
-  <p>Liên hệ: đồng chí Hoàng Khắc Định</p>
+  <p>Liên hệ: đồng chí Hoàng Khắc Định · Điện thoại: <a href="tel:0912020565">0912020565</a>, <a href="tel:0523293666">0523293666</a> · Email: <a href="mailto:hoangdinhcytha@gmail.com">hoangdinhcytha@gmail.com</a></p>
 </div></footer>
 
 <dialog id="dT"><form id="fT" novalidate>
@@ -483,6 +502,28 @@ body.locked .band,body.locked #banner,body.locked main{display:none}
     <button type="button" class="del" id="d-del">Xóa</button>
   </div>
   <div class="acts" id="d-delask" hidden><span>Xóa thiết bị này khỏi sổ?</span><button type="button" class="del" id="d-delyes">Xóa</button><button type="button" id="d-delno">Không</button></div>
+</form></dialog>
+
+<dialog id="dC"><form id="fC" novalidate>
+  <h2 id="dC-h">Liên hệ</h2>
+  <div class="fg">
+    <div class="w"><label for="c-hoten">Họ và tên (hoặc tên cơ quan) *</label><input id="c-hoten"></div>
+    <div><label for="c-chucvu">Chức vụ</label><input id="c-chucvu"></div>
+    <div><label for="c-donvi">Cơ quan, đơn vị</label><input id="c-donvi" list="agencies"></div>
+    <div><label for="c-nhom">Nhóm</label><select id="c-nhom"></select></div>
+    <div><label for="c-dienthoai">Điện thoại</label><input id="c-dienthoai" type="tel" inputmode="tel"></div>
+    <div><label for="c-dienthoai2">Điện thoại khác</label><input id="c-dienthoai2" type="tel" inputmode="tel"></div>
+    <div><label for="c-email">Thư điện tử</label><input id="c-email" type="email" inputmode="email"></div>
+    <div class="w"><label for="c-ghichu">Ghi chú</label><input id="c-ghichu"></div>
+  </div>
+  <p class="err" id="c-err"></p>
+  <div class="acts">
+    <button type="submit" class="pri">Lưu</button>
+    <button type="button" id="c-cancel">Đóng</button>
+    <span class="sp"></span>
+    <button type="button" class="del" id="c-del">Xóa</button>
+  </div>
+  <div class="acts" id="c-delask" hidden><span>Xóa liên hệ này?</span><button type="button" class="del" id="c-delyes">Xóa</button><button type="button" id="c-delno">Không</button></div>
 </form></dialog>
 
 <dialog id="dE"><form id="fE" novalidate>
@@ -650,9 +691,9 @@ PHỤ LỤC PHÂN CÔNG
 TT | Nội dung | Chủ trì | Phối hợp | Thời gian | Sản phẩm`]
 ];
 
-const T=new Map(),R=new Map(),D=new Map(),E=new Map();
-let mode='loading',cols=null,loaded={t:false,r:false,d:false,e:false},loadTimer=0,dl=null;
-const ready=()=>mode==='local'||(mode==='db'&&loaded.t&&loaded.r&&loaded.d&&loaded.e);
+const T=new Map(),R=new Map(),D=new Map(),E=new Map(),C=new Map();
+let mode='loading',cols=null,loaded={t:false,r:false,d:false,e:false,c:false},loadTimer=0,dl=null;
+const ready=()=>mode==='local'||(mode==='db'&&loaded.t&&loaded.r&&loaded.d&&loaded.e&&loaded.c);
 
 function today(){const d=new Date();return iso(d)}
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -674,17 +715,17 @@ function banner(m,bad){const b=$('#banner');$('#bannerText').textContent=m||'';b
 
 /* ---------- lưu trữ ---------- */
 const LK='sotay-vanphong-v1';
-function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LK)||'{}');(o.tasks||[]).forEach(t=>T.set(t.id,t));(o.reports||[]).forEach(r=>R.set(r.id,r));(o.devices||[]).forEach(d=>D.set(d.id,d));(o.events||[]).forEach(x=>E.set(x.id,x))}catch(e){}}
-function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({tasks:[...T.values()],reports:[...R.values()],devices:[...D.values()],events:[...E.values()]}));return true}catch(e){return false}}
+function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LK)||'{}');(o.tasks||[]).forEach(t=>T.set(t.id,t));(o.reports||[]).forEach(r=>R.set(r.id,r));(o.devices||[]).forEach(d=>D.set(d.id,d));(o.events||[]).forEach(x=>E.set(x.id,x));(o.contacts||[]).forEach(x=>C.set(x.id,x))}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({tasks:[...T.values()],reports:[...R.values()],devices:[...D.values()],events:[...E.values()],contacts:[...C.values()]}));return true}catch(e){return false}}
 function goLocal(){
-  mode='local';loaded={t:true,r:true,d:true,e:true};clearTimeout(loadTimer);loadLocal();
+  mode='local';loaded={t:true,r:true,d:true,e:true,c:true};clearTimeout(loadTimer);loadLocal();
   banner(window.claude?'Không mở được nơi lưu trực tuyến. Dữ liệu lúc này chỉ lưu trên trình duyệt này; anh nên tải bản sao lưu thường xuyên ở mục Dữ liệu.':'Bản này lưu sổ trên trình duyệt của máy đang dùng. Anh nên tải bản sao lưu thường xuyên ở mục Dữ liệu.',!!window.claude);
   render();
 }
 async function put(k,o){
   if(!ready()){toast('Sổ đang tải, anh chờ giây lát.');return false}
   o.updatedAt=Date.now();
-  const m=k==='t'?T:k==='r'?R:k==='d'?D:E;
+  const m=k==='t'?T:k==='r'?R:k==='d'?D:k==='e'?E:C;
   if(mode==='db'){
     try{await cols[k].doc(o.id).set(o);return true}
     catch(e){toast(e&&e.code==='quota_exceeded'?'Nơi lưu đã đầy, anh xóa bớt mục cũ.':'Chưa lưu được, anh thử lại.');return false}
@@ -694,7 +735,7 @@ async function put(k,o){
 async function del(k,id){
   if(!ready())return;
   if(mode==='db'){try{await cols[k].doc(id).delete()}catch(e){toast('Chưa xóa được, anh thử lại.')}return}
-  (k==='t'?T:k==='r'?R:k==='d'?D:E).delete(id);saveLocal();render();
+  (k==='t'?T:k==='r'?R:k==='d'?D:k==='e'?E:C).delete(id);saveLocal();render();
 }
 function sub(k,m){
   cols[k].onSnapshot(s=>{
@@ -710,15 +751,15 @@ async function initStore(){
     const id=db&&user?await user.id():null;
     if(!db||!id){goLocal();return}
     const base=db.doc('data/users/'+id+'/sotay');
-    cols={t:base.collection('tasks'),r:base.collection('reports'),d:base.collection('devices'),e:base.collection('events')};
+    cols={t:base.collection('tasks'),r:base.collection('reports'),d:base.collection('devices'),e:base.collection('events'),c:base.collection('contacts')};
     mode='db';
     loadTimer=setTimeout(()=>{if(!ready())banner('Chưa tải được sổ. Anh kiểm tra kết nối mạng; sổ sẽ tự hiện khi kết nối lại.',true)},10000);
-    sub('t',T);sub('r',R);sub('d',D);sub('e',E);render();
+    sub('t',T);sub('r',R);sub('d',D);sub('e',E);sub('c',C);render();
   }catch(e){goLocal()}
 }
 
 /* ---------- định tuyến ---------- */
-const VIEWS=['tong-quan','lich-cong-tac','nhiem-vu','lich-bao-cao','thong-ke','thiet-bi','tham-muu','mau-van-ban','du-lieu'];
+const VIEWS=['tong-quan','lich-cong-tac','nhiem-vu','lich-bao-cao','thong-ke','thiet-bi','tham-muu','danh-ba','mau-van-ban','du-lieu'];
 let view='tong-quan';
 function route(){
   const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'tong-quan';
@@ -747,6 +788,7 @@ function agencies(){const s=new Set(BASE_AG);T.forEach(t=>{if(t.chuTri)s.add(t.c
 function render(){
   if(view==='tong-quan'){rDash();rDashCal()}
   else if(view==='lich-cong-tac')rCal();
+  else if(view==='danh-ba')rCts();
   else if(view==='nhiem-vu')rTasks();
   else if(view==='lich-bao-cao')rReports();
   else if(view==='thong-ke')rStats();
@@ -879,7 +921,7 @@ $('#tmpls').innerHTML=TMPL.map((x,i)=>`<div class="tmpl"><header><h3>${esc(x[0])
 $('#tmpls').addEventListener('click',e=>{const i=e.target.dataset.cp;if(i!=null)copy(TMPL[i][1],'Đã chép dàn ý.')});
 
 function rData(){
-  $('#storeInfo').textContent=mode==='db'?(ready()?`Sổ lưu riêng cho tài khoản của anh trong ứng dụng này: ${T.size} nhiệm vụ, ${R.size} báo cáo, ${D.size} thiết bị, ${E.size} lịch công tác. Người khác mở cùng đường dẫn không thấy dữ liệu của anh. Mở trên máy khác bằng cùng tài khoản thì thấy cùng sổ.`:'Đang tải sổ…'):mode==='local'?`Sổ đang lưu trên trình duyệt này (${T.size} nhiệm vụ, ${R.size} báo cáo, ${D.size} thiết bị, ${E.size} lịch công tác). Xóa dữ liệu trình duyệt sẽ mất sổ, anh nên tải bản sao lưu.`:'Đang kiểm tra…';
+  $('#storeInfo').textContent=mode==='db'?(ready()?`Sổ lưu riêng cho tài khoản của anh trong ứng dụng này: ${T.size} nhiệm vụ, ${R.size} báo cáo, ${D.size} thiết bị, ${E.size} lịch công tác, ${C.size} liên hệ. Người khác mở cùng đường dẫn không thấy dữ liệu của anh. Mở trên máy khác bằng cùng tài khoản thì thấy cùng sổ.`:'Đang tải sổ…'):mode==='local'?`Sổ đang lưu trên trình duyệt này (${T.size} nhiệm vụ, ${R.size} báo cáo, ${D.size} thiết bị, ${E.size} lịch công tác, ${C.size} liên hệ). Xóa dữ liệu trình duyệt sẽ mất sổ, anh nên tải bản sao lưu.`:'Đang kiểm tra…';
 }
 
 /* tham mưu tĩnh */
@@ -985,13 +1027,13 @@ $('#xR').onclick=()=>xl('lich-bao-cao_'+stamp()+'.xlsx',[shReps([...R.values()],
 $('#xD').onclick=()=>{const f=filtDevs();xl('so-thiet-bi_'+stamp()+'.xlsx',[shDevs(f.list,f.desc)])};
 $('#xD2').onclick=()=>xl('so-thiet-bi_'+stamp()+'.xlsx',[shDevs(devs(),'')]);
 $('#xS').onclick=()=>xl('tong-hop_'+stamp()+'.xlsx',[shSum()]);
-$('#xAll').onclick=()=>xl('so-tay-van-phong_'+stamp()+'.xlsx',[shWeek(monday(today())),shTasks(tasks(),''),shReps([...R.values()],''),shDevs(devs(),''),shSum()]);
-$('#bak').onclick=()=>save('sao-luu-so-tay_'+stamp()+'.json',JSON.stringify({app:'so-tay-van-phong',v:3,ngay:today(),tasks:tasks(),reports:[...R.values()],devices:devs(),events:evs()},null,1),'application/json','Không tải được tệp, tôi đã chép nội dung sao lưu. Anh dán vào một tệp văn bản để giữ.');
+$('#xAll').onclick=()=>xl('so-tay-van-phong_'+stamp()+'.xlsx',[shWeek(monday(today())),shTasks(tasks(),''),shReps([...R.values()],''),shDevs(devs(),''),shCts(cts(),''),shSum()]);
+$('#bak').onclick=()=>save('sao-luu-so-tay_'+stamp()+'.json',JSON.stringify({app:'so-tay-van-phong',v:4,ngay:today(),tasks:tasks(),reports:[...R.values()],devices:devs(),events:evs(),contacts:cts()},null,1),'application/json','Không tải được tệp, tôi đã chép nội dung sao lưu. Anh dán vào một tệp văn bản để giữ.');
 let pending=null;
 $('#restoreFile').addEventListener('change',async e=>{
   const f=e.target.files[0];$('#restoreAsk').innerHTML='';pending=null;if(!f)return;
-  try{const o=JSON.parse(await f.text());const ts=(o.tasks||[]).filter(t=>t&&t.id&&t.noiDung),rs=(o.reports||[]).filter(r=>r&&r.id&&r.ten),dv=(o.devices||[]).filter(d=>d&&d.id&&d.loai),ev=(o.events||[]).filter(x=>x&&x.id&&x.ngay&&x.noiDung);if(!ts.length&&!rs.length&&!dv.length&&!ev.length)throw 0;pending={ts,rs,dv,ev};
-    $('#restoreAsk').innerHTML=`<span>Tệp có ${ts.length} nhiệm vụ, ${rs.length} báo cáo, ${dv.length} thiết bị, ${ev.length} lịch công tác.</span><button class="pri" id="doRestore">Khôi phục</button>`;
+  try{const o=JSON.parse(await f.text());const ts=(o.tasks||[]).filter(t=>t&&t.id&&t.noiDung),rs=(o.reports||[]).filter(r=>r&&r.id&&r.ten),dv=(o.devices||[]).filter(d=>d&&d.id&&d.loai),ev=(o.events||[]).filter(x=>x&&x.id&&x.ngay&&x.noiDung),ct=(o.contacts||[]).filter(x=>x&&x.id&&x.hoTen);if(!ts.length&&!rs.length&&!dv.length&&!ev.length&&!ct.length)throw 0;pending={ts,rs,dv,ev,ct};
+    $('#restoreAsk').innerHTML=`<span>Tệp có ${ts.length} nhiệm vụ, ${rs.length} báo cáo, ${dv.length} thiết bị, ${ev.length} lịch công tác, ${ct.length} liên hệ.</span><button class="pri" id="doRestore">Khôi phục</button>`;
   }catch(_){ $('#restoreAsk').innerHTML='<span class="p-red">Tệp không đúng định dạng sao lưu của sổ.</span>'}
 });
 $('#restoreAsk').addEventListener('click',async e=>{
@@ -1002,6 +1044,7 @@ $('#restoreAsk').addEventListener('click',async e=>{
   for(const r of pending.rs){const x=clean(r,['id','createdAt','ten','ky','gui','han','chuanBi','canCu','ghiChu','daNop']);x.noiBo=Number(r.noiBo)||0;x.lichSu=Array.isArray(r.lichSu)?r.lichSu.slice(-40).map(h=>({han:String(h.han||''),ngay:String(h.ngay||'')})):[];x.daNop=r.daNop===true;if(await put('r',x))n++}
   for(const d of pending.dv){const x=clean(d,['id','createdAt',...DF]);x.soLuong=Math.max(1,Math.round(Number(d.soLuong)||1));if(await put('d',x))n++}
   for(const x of pending.ev){if(await put('e',clean(x,['id','createdAt',...EF])))n++}
+  for(const x of pending.ct){if(await put('c',clean(x,['id','createdAt',...CF])))n++}
   $('#restoreAsk').innerHTML=`<span class="p-ok">Đã khôi phục ${n} mục.</span>`;pending=null;$('#restoreFile').value='';
 });
 
@@ -1372,20 +1415,79 @@ function rDashCal(){
   $('#d-cal').innerHTML=!ready()?'<li>Đang mở sổ…</li>':(a||b)?(a?`<li class="dh">Hôm nay, ${fmt(t)}</li>${a}`:'')+(b?`<li class="dh">Ngày mai, ${fmt(n)}</li>${b}`:''):'<li><div class="t p-mut">Hôm nay và ngày mai chưa có lịch công tác. <a href="#lich-cong-tac">Mở lịch</a></div></li>';
 }
 
+/* ---------- danh bạ ---------- */
+const NHOM=['Lãnh đạo Đảng ủy','Cơ quan tham mưu Đảng ủy','HĐND, UBND phường','MTTQ và các đoàn thể','Chi bộ, tổ dân phố','Cấp tỉnh','Khác'];
+const CF=['hoTen','chucVu','donVi','nhom','dienThoai','dienThoai2','email','ghiChu'];
+const cts=()=>[...C.values()];
+const telA=n=>n?`<a href="tel:${esc(n.replace(/[^\d+]/g,''))}">${esc(n)}</a>`:'';
+function filtCts(){
+  const q=$('#cq').value.trim().toLowerCase(),g=$('#cg').value;
+  const list=cts().filter(c=>(!g||(c.nhom||'Khác')===g)&&(!q||[c.hoTen,c.chucVu,c.donVi,c.dienThoai,c.dienThoai2,c.email].join(' ').toLowerCase().includes(q)));
+  list.sort((a,b)=>NHOM.indexOf(a.nhom||'Khác')-NHOM.indexOf(b.nhom||'Khác')||String(a.donVi||'').localeCompare(String(b.donVi||''),'vi')||String(a.hoTen).localeCompare(String(b.hoTen),'vi'));
+  return {list,desc:[g&&'nhóm: '+g,q&&'tìm: '+q].filter(Boolean).join('; ')};
+}
+function rCts(){
+  const {list}=filtCts(),none=ready()&&C.size===0;
+  $('#c-empty').innerHTML=!ready()?loadingRow():none?'<div class="empty">Danh bạ còn trống. Anh ghi số điện thoại của lãnh đạo, các cơ quan, chi bộ để tra nhanh.<br><button class="pri" data-add="c">Thêm liên hệ</button></div>':'';
+  $('#c-table').style.display=none||!ready()?'none':'';
+  let html='',cur=null;
+  list.forEach(c=>{const g=c.nhom||'Khác';if(g!==cur){html+=`<tr class="grp"><td colspan="5">${esc(g)}</td></tr>`;cur=g}
+    html+=`<tr data-c="${esc(c.id)}" tabindex="0"><td><b>${esc(c.hoTen)}</b><small>${esc(c.chucVu||'')}</small></td><td>${esc(c.donVi||'')}</td><td>${telA(c.dienThoai)}${c.dienThoai2?'<br>'+telA(c.dienThoai2):''}</td><td>${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:''}</td><td>${esc(c.ghiChu||'')}</td></tr>`});
+  $('#c-body').innerHTML=html;
+  $('#c-count').textContent=ready()&&C.size?`Hiện ${list.length}/${C.size} liên hệ. Bấm tên để sửa, bấm số để gọi trên điện thoại.`:'';
+}
+['#cq','#cg'].forEach(s=>$(s).addEventListener('input',rCts));
+$('#cg').innerHTML='<option value="">Tất cả</option>'+NHOM.map(x=>`<option>${esc(x)}</option>`).join('');
+$('#c-nhom').innerHTML=NHOM.map(x=>`<option>${esc(x)}</option>`).join('');
+const cid=k=>'#c-'+k.toLowerCase();
+let editC=null;
+function openCt(o){
+  if(!ready()){toast('Sổ đang tải, anh chờ giây lát.');return}
+  editC=o&&o.id?o:null;const v=o||{};
+  CF.forEach(k=>{$(cid(k)).value=v[k]??''});
+  if(!editC)$('#c-nhom').value=v.nhom||$('#cg').value||'Lãnh đạo Đảng ủy';
+  $('#dC-h').textContent=editC?'Sửa liên hệ':'Thêm liên hệ';
+  $('#c-del').hidden=!editC;$('#c-delask').hidden=true;$('#c-err').textContent='';
+  $('#dC').showModal();$('#c-hoten').focus();
+}
+$('#fC').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const o=editC?{...editC}:{id:nid(),createdAt:Date.now()};
+  CF.forEach(k=>{o[k]=$(cid(k)).value.trim()});
+  const err=$('#c-err');
+  if(!o.hoTen){err.textContent='Anh ghi họ tên hoặc tên cơ quan.';$('#c-hoten').focus();return}
+  for(const k of ['dienThoai','dienThoai2'])if(o[k]&&!/^[\d+ .()-]{6,20}$/.test(o[k])){err.textContent='Số điện thoại chỉ gồm chữ số, dấu cách, dấu chấm hoặc gạch.';$(cid(k)).focus();return}
+  if(o.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email)){err.textContent='Địa chỉ thư điện tử chưa đúng.';$('#c-email').focus();return}
+  if(await put('c',o)){$('#dC').close();toast(editC?'Đã lưu thay đổi.':'Đã thêm vào danh bạ.')}
+});
+$('#c-cancel').onclick=()=>$('#dC').close();
+$('#c-del').onclick=()=>{$('#c-delask').hidden=false};
+$('#c-delno').onclick=()=>{$('#c-delask').hidden=true};
+$('#c-delyes').onclick=async()=>{if(editC){await del('c',editC.id);$('#dC').close();toast('Đã xóa liên hệ.')}};
+$('#addC').onclick=()=>openCt();
+function shCts(list,desc){
+  const {list:l}=list?{list}:filtCts();
+  return {name:'Danh bạ',title:'DANH BẠ ĐIỆN THOẠI',sub:subOf(desc),
+    cols:[['STT',6,'c'],['Họ và tên',26],['Chức vụ',24],['Cơ quan, đơn vị',26],['Nhóm',22],['Điện thoại',16,'c'],['Điện thoại khác',16,'c'],['Thư điện tử',28],['Ghi chú',20]],
+    rows:l.map((c,i)=>[i+1,c.hoTen,c.chucVu,c.donVi,c.nhom||'Khác',c.dienThoai,c.dienThoai2,c.email,c.ghiChu])};
+}
+$('#xC').onclick=()=>{const f=filtCts();xl('danh-ba_'+stamp()+'.xlsx',[shCts(f.list,f.desc)])};
+
 /* ---------- sự kiện chung ---------- */
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-t],[data-r],[data-d],[data-e],[data-newday],[data-nop],[data-seed],[data-add],[data-lv]');if(!el)return;
+  const el=e.target.closest('[data-t],[data-r],[data-d],[data-e],[data-c],[data-newday],[data-nop],[data-seed],[data-add],[data-lv]');if(!el)return;
   if(el.dataset.nop){markNop(el.dataset.nop);return}
   if(el.dataset.seed){seed(el.dataset.seed);return}
-  if(el.dataset.add){el.dataset.add==='t'?openTask():el.dataset.add==='d'?openDev():openRep();return}
+  if(el.dataset.add){const a=el.dataset.add;a==='t'?openTask():a==='d'?openDev():a==='c'?openCt():openRep();return}
   if(el.dataset.lv!=null){openTask({linhVuc:LV[el.dataset.lv][0]});return}
   if(el.dataset.t){const t=T.get(el.dataset.t);if(t)openTask(t);return}
   if(el.dataset.r){const r=R.get(el.dataset.r);if(r)openRep(r);return}
   if(el.dataset.d){const d=D.get(el.dataset.d);if(d)openDev(d);return}
+  if(el.dataset.c){if(e.target.closest('a'))return;const x=C.get(el.dataset.c);if(x)openCt(x);return}
   if(el.dataset.newday){openEv({ngay:el.dataset.newday});return}
   if(el.dataset.e){const x=E.get(el.dataset.e);if(x)openEv(x)}
 });
-document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.matches('tr[data-t]')){const t=T.get(e.target.dataset.t);if(t)openTask(t)}else if(e.target.matches('tr[data-r]')){const r=R.get(e.target.dataset.r);if(r)openRep(r)}else if(e.target.matches('tr[data-d]')){const d=D.get(e.target.dataset.d);if(d)openDev(d)}else if(e.target.matches('tr[data-e]')){const x=E.get(e.target.dataset.e);if(x)openEv(x)}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.matches('tr[data-t]')){const t=T.get(e.target.dataset.t);if(t)openTask(t)}else if(e.target.matches('tr[data-r]')){const r=R.get(e.target.dataset.r);if(r)openRep(r)}else if(e.target.matches('tr[data-d]')){const d=D.get(e.target.dataset.d);if(d)openDev(d)}else if(e.target.matches('tr[data-c]')){const x=C.get(e.target.dataset.c);if(x)openCt(x)}else if(e.target.matches('tr[data-e]')){const x=E.get(e.target.dataset.e);if(x)openEv(x)}});
 $('#addT').onclick=()=>openTask();
 $('#addR').onclick=()=>openRep();
 $('#seedR2').onclick=()=>seed('r');
