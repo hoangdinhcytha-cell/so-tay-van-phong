@@ -72,6 +72,7 @@ section.view{display:none}section.view.on{display:block}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}
 .ti-row{display:grid;grid-template-columns:auto minmax(150px,1fr) minmax(0,3fr) minmax(140px,1fr);gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
 .ti-row textarea{min-height:60px}
+.di-t{border-collapse:collapse;width:100%;font-size:14px}.di-t th{text-align:left;font-weight:600;padding:4px;border-bottom:1px solid var(--line);white-space:nowrap}.di-t td{padding:3px 4px;border-bottom:1px solid var(--line);vertical-align:top}.di-t input:not([type=checkbox]),.di-t select{width:100%;min-width:90px;min-height:34px;box-sizing:border-box}.di-t .n{width:56px;min-width:56px}.di-t tr.old td{background:var(--soft,rgba(0,0,0,.03))}
 @media(max-width:700px){.ti-row{grid-template-columns:auto minmax(0,1fr)}.ti-row>:nth-child(n+3){grid-column:2}}
 
 .tools .f{flex:1 1 180px}
@@ -434,6 +435,7 @@ a.tep-dl{text-decoration:none}
     <div class="f"><label for="dv">Vị trí</label><select id="dv"><option value="">Tất cả</option></select></div>
     <button class="pri" id="addD">Thêm thiết bị</button>
     <button id="xD">Xuất Excel dạng sổ</button>
+    <button id="impD">Nhập từ Excel</button>
   </div>
   <div id="d-empty"></div>
   <table class="stack" id="d-table">
@@ -575,6 +577,25 @@ a.tep-dl{text-decoration:none}
     <button type="button" class="del" id="r-del">Xóa</button>
   </div>
   <div class="acts" id="r-delask" hidden><span>Xóa báo cáo này khỏi lịch?</span><button type="button" class="del" id="r-delyes">Xóa</button><button type="button" id="r-delno">Không</button></div>
+</form></dialog>
+
+<dialog id="dDI" style="max-width:1100px"><form id="fDI" novalidate>
+  <h2>Nhập danh sách thiết bị</h2>
+  <div id="di-step1">
+    <p class="hint">Chọn tệp Excel (.xlsx) hoặc CSV có dòng tiêu đề, ví dụ: Loại, Tên thiết bị, Đơn vị, Vị trí đặt, Người sử dụng, Số lượng, Tình trạng, Ngày kiểm tra, Ghi chú. Hoặc chọn các ô trong Excel, chép rồi dán vào ô dưới (gồm cả dòng tiêu đề).</p>
+    <div class="fg"><div class="w"><label for="di-file">Tệp Excel hoặc CSV</label><input id="di-file" type="file" accept=".xlsx,.csv,.txt,.tsv"></div>
+    <div class="w"><label for="di-text">Hoặc dán bảng</label><textarea id="di-text" rows="6"></textarea></div></div>
+  </div>
+  <div id="di-step2" hidden>
+    <p class="hint" id="di-info"></p>
+    <div style="overflow:auto;max-height:60vh"><table class="di-t"><thead><tr><th></th><th>Loại</th><th>Tên thiết bị</th><th>Vị trí (đơn vị)</th><th>Người sử dụng</th><th>SL</th><th>Tình trạng</th><th>Ngày kiểm tra</th></tr></thead><tbody id="di-body"></tbody></table></div>
+  </div>
+  <p class="err" id="di-err"></p>
+  <div class="acts">
+    <button type="submit" class="pri" id="di-go">Đọc danh sách</button>
+    <button type="button" id="di-back" hidden>Chọn tệp khác</button>
+    <button type="button" id="di-cancel">Đóng</button>
+  </div>
 </form></dialog>
 
 <dialog id="dD"><form id="fD" novalidate>
@@ -1450,6 +1471,130 @@ $('#d-del').onclick=()=>{$('#d-delask').hidden=false};
 $('#d-delno').onclick=()=>{$('#d-delask').hidden=true};
 $('#d-delyes').onclick=async()=>{if(editD){await del('d',editD.id);$('#dD').close();toast('Đã xóa thiết bị.')}};
 $('#addD').onclick=()=>openDev();
+
+/* ---------- nhập thiết bị từ Excel, CSV ---------- */
+async function unzipXlsx(buf){
+  const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;
+  for(let i=u.length-22;i>=Math.max(0,u.length-70000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error('zip');
+  const n=dv.getUint16(e+10,true);let o=dv.getUint32(e+16,true);const files={};
+  for(let k=0;k<n;k++){
+    if(dv.getUint32(o,true)!==0x02014b50)break;
+    const meth=dv.getUint16(o+10,true),cs=dv.getUint32(o+20,true),nl=dv.getUint16(o+28,true),xl=dv.getUint16(o+30,true),cl=dv.getUint16(o+32,true),lo=dv.getUint32(o+42,true);
+    const name=new TextDecoder().decode(u.subarray(o+46,o+46+nl));files[name]={meth,cs,lo};o+=46+nl+xl+cl;
+  }
+  const get=async name=>{const f=files[name];if(!f)return null;const st=f.lo+30+dv.getUint16(f.lo+26,true)+dv.getUint16(f.lo+28,true);const raw=u.subarray(st,st+f.cs);
+    if(f.meth===0)return new TextDecoder().decode(raw);
+    const ds=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return await new Response(ds).text()};
+  return {files,get};
+}
+async function readXlsx(buf){
+  const z=await unzipXlsx(buf),P=x=>new DOMParser().parseFromString(x,'application/xml');
+  let path='xl/worksheets/sheet1.xml';
+  try{const wb=P(await z.get('xl/workbook.xml')),sh=wb.getElementsByTagName('sheet')[0],rid=sh&&(sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id'));
+    const rels=P(await z.get('xl/_rels/workbook.xml.rels'));for(const r of rels.getElementsByTagName('Relationship'))if(r.getAttribute('Id')===rid){const t=r.getAttribute('Target').replace(/^\/?(xl\/)?/,'');path='xl/'+t}}catch(e){}
+  const ssx=await z.get('xl/sharedStrings.xml'),ss=ssx?[...P(ssx).getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];
+  const sx=await z.get(path);if(!sx)throw new Error('sheet');
+  const rows=[];
+  for(const r of P(sx).getElementsByTagName('row')){const row=[];let ci=0;
+    for(const c of r.getElementsByTagName('c')){const ref=c.getAttribute('r');if(ref){const L=ref.replace(/\d+/g,'');ci=[...L].reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1}
+      const t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0];let val='';
+      if(t==='s')val=ss[Number(v&&v.textContent)]??'';else if(t==='inlineStr')val=[...c.getElementsByTagName('t')].map(x=>x.textContent).join('');else val=v?v.textContent:'';
+      row[ci]=val;ci++}
+    rows.push([...row].map(x=>x??''))}
+  return rows;
+}
+function parseDelim(txt){
+  txt=String(txt).replace(/^﻿/,'').replace(/\r\n?/g,'\n');const first=txt.split('\n')[0];
+  const d=first.includes('\t')?'\t':(first.split(';').length>first.split(',').length?';':',');
+  const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<txt.length;i++){const ch=txt[i];
+    if(q){if(ch==='"'){if(txt[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}
+    else if(ch==='"'&&cur==='')q=true;else if(ch===d){row.push(cur);cur=''}else if(ch==='\n'){row.push(cur);rows.push(row);row=[];cur=''}else cur+=ch}
+  if(cur||row.length){row.push(cur);rows.push(row)}
+  return rows;
+}
+const DI_H=[['id',['id']],['createdAt',['ngày tạo']],['skip',['tt','stt','số tt','cập nhật lần cuối','cập nhật']],['loai',['loại thiết bị','loại','chủng loại','nhóm thiết bị']],['nguoiDung',['người sử dụng','người dùng','cán bộ sử dụng','người quản lý']],['donVi',['đơn vị/phòng ban sử dụng','đơn vị sử dụng','đơn vị','phòng ban']],['viTri',['vị trí đặt','vị trí','nơi đặt','phòng']],['serial',['số serial','serial','s/n','số máy']],['ma',['mã thiết bị','mã tb','mã','ký hiệu']],['ten',['tên thiết bị / nội dung','tên thiết bị','tên, hãng, model','tên','model','hãng']],['soLuong',['số lượng','sl']],['namSD',['năm đưa vào sử dụng','năm sử dụng','năm sd']],['nguon',['nguồn']],['tinhTrang',['tình trạng','trạng thái']],['ngayKT',['ngày kiểm tra gần nhất','ngày kiểm tra','kiểm tra']],['baoHanh',['hết hạn bảo hành','bảo hành']],['ghiChu',['ghi chú','cấu hình','mô tả']]];
+const diN=x=>String(x||'').normalize('NFC').toLowerCase().replace(/\s+/g,' ').trim();
+function diMap(h){const used={},map=[];h.forEach((x,i)=>{const n=diN(x);let f=null;
+  for(const [k,ks] of DI_H){if(used[k]&&k!=='skip')continue;if(ks.some(s=>n===s)){f=k;break}}
+  if(!f)for(const [k,ks] of DI_H){if(used[k]&&k!=='skip')continue;if(ks.some(s=>s.length>2&&n.startsWith(s))){f=k;break}}
+  if(f)used[f]=1;map[i]=f});return map}
+function diLoai(v){const n=diN(v),c=n.replace(/[^a-z0-9à-ỹđ]/g,'');if(!c)return '';
+  const ex=LOAI.find(l=>diN(l)===n);if(ex)return ex;
+  const R=[[/^(pc|máytính|máytínhđểbàn|maytinh|desktop|cpu|caseb?)/,'Máy tính để bàn (PC)'],[/(laptop|xáchtay|notebook)/,'Máy tính xách tay (laptop)'],[/(mànhình|monitor|lcd)/,'Màn hình máy tính'],[/(máyin|printer|^in$)/,'Máy in'],[/(scan|quét)/,'Máy scan'],[/chuột|mouse/,'Chuột'],[/bànphím|keyboard/,'Bàn phím'],[/(tivi|^tv|smarttv)/,'Tivi'],[/máychiếu|projector/,'Máy chiếu'],[/mànchiếu/,'Màn chiếu'],[/(hộinghịtrựctuyến|camerahội|webcam)/,'Thiết bị hội nghị trực tuyến'],[/^loa/,'Loa'],[/^micro/,'Micro'],[/(âmly|amply)/,'Âm ly'],[/^tủ/,'Tủ'],[/^bàn/,'Bàn'],[/^ghế/,'Ghế']];
+  for(const [re,l] of R)if(re.test(c))return l;return ''}
+function diSt(v){const n=diN(v);if(!n)return 'Đang dùng tốt';const ex=DST.find(x=>diN(x)===n);if(ex)return ex;
+  if(/đã thanh lý/.test(n))return 'Đã thanh lý';if(/thanh lý/.test(n))return 'Chờ thanh lý';if(/đang sửa/.test(n))return 'Đang sửa chữa';if(/hỏng|hư|lỗi/.test(n))return 'Hỏng cần sửa';if(/kho|chưa dùng|dự phòng/.test(n))return 'Trong kho';return 'Đang dùng tốt'}
+const xlD=n=>iso(new Date(Date.UTC(1899,11,30)+Math.round(Number(n))*864e5+new Date().getTimezoneOffset()*6e4));
+function diDate(v){const x=String(v||'').trim();if(!x)return '';
+  if(/^\d+(\.\d+)?$/.test(x)){const n=Number(x);return n>20000&&n<80000?xlD(n):''}
+  let m=x.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
+  m=x.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');return ''}
+function diRef(id){const m=String(id||'').match(/^[A-Za-z]{1,4}(\d{2})(\d{2})(\d{2})(\d{2})?(\d{2})?(\d{2})?/);if(!m)return null;const mo=+m[2],d=+m[3];if(mo<1||mo>12||d<1||d>31)return null;
+  const s='20'+m[1]+'-'+m[2]+'-'+m[3];if(s>today())return null;return {s,t:new Date(+('20'+m[1]),mo-1,d,+(m[4]||0)%24,+(m[5]||0)%60,+(m[6]||0)%60).getTime()}}
+function diFix(d,ref){if(!d)return {d,sw:0};const [y,mo,da]=d.split('-');if(+da>12||+da===+mo)return {d,sw:0};const s2=y+'-'+da+'-'+mo;
+  const far=x=>Math.abs(pd(x)-pd(ref||today()));
+  if(ref?far(s2)<far(d):(d>today()&&s2<=today()))return {d:s2,sw:1};return {d,sw:0}}
+let DI=[];
+function diBuild(rows){
+  rows=rows.filter(r=>r.some(c=>String(c).trim()));let hi=rows.findIndex(r=>diMap(r).filter(f=>f&&f!=='skip').length>=2);
+  if(hi<0)throw new Error('Không thấy dòng tiêu đề (cần ít nhất hai cột như Tên thiết bị, Vị trí).');
+  const map=diMap(rows[hi]),body=rows.slice(hi+1);let ignored=rows[hi].filter((h,i)=>!map[i]&&String(h).trim());
+  const col=k=>map.indexOf(k);
+  let maAsLoai=col('ma')>=0&&col('loai')<0&&body.filter(r=>diLoai(r[col('ma')])).length>=body.length*.6;
+  const pfx={};if(col('donVi')>=0&&col('viTri')>=0)body.forEach(r=>{const m=String(r[col('viTri')]).match(/^\s*([^_\s]{2,8})\s*_/);if(m&&String(r[col('donVi')]).trim())pfx[m[1]]=String(r[col('donVi')]).trim()});
+  let sw=0,n=Number(nextDMa().slice(3))-1;
+  DI=body.map(r=>{const g=k=>col(k)>=0?String(r[col(k)]??'').trim():'';
+    const o={};const rawId=g('id'),ref=diRef(rawId);
+    if(rawId&&/^[\w.-]{4,60}$/.test(rawId))o.id=rawId;
+    o.loai=diLoai(maAsLoai?g('ma'):g('loai'))||(diLoai(g('ten'))||'Khác');
+    o.ma=maAsLoai?'':g('ma');o.ten=g('ten');o.serial=g('serial');
+    let vt=g('viTri'),dv=g('donVi'),nd=g('nguoiDung');
+    if(dv){if(!nd&&vt){const m=vt.match(/^\s*([^_\s]{2,8})\s*_\s*(.+)$/);nd=m?m[2].trim():vt;if(m&&!dv)dv=pfx[m[1]]||''}vt=dv}
+    else if(vt&&col('donVi')>=0&&!nd){const m=vt.match(/^\s*([^_\s]{2,8})\s*_\s*(.+)$/);if(m){nd=m[2].trim();vt=pfx[m[1]]||m[1]}else{nd=vt;vt=''}}
+    o.viTri=vt;o.nguoiDung=nd?nd.charAt(0).toUpperCase()+nd.slice(1):'';
+    o.soLuong=Math.max(1,Math.round(Number(g('soLuong'))||1));o.qty0=g('soLuong')!==''&&Number(g('soLuong'))===0;
+    o.namSD=/^(19|20)\d\d$/.test(g('namSD'))?g('namSD'):'';o.nguon=g('nguon');o.tinhTrang=diSt(g('tinhTrang'));
+    const a=diFix(diDate(g('ngayKT')),ref&&ref.s),b=diFix(diDate(g('baoHanh')),null);o.ngayKT=a.d;o.baoHanh=b.d;sw+=a.sw+b.sw;
+    let gc=g('ghiChu');o.ghiChu=gc;
+    o.createdAt=ref?ref.t:Date.now();o.old=!!(o.id&&D.has(o.id));
+    return o}).filter(o=>o.ten||o.viTri||o.nguoiDung||o.serial);
+  DI.forEach(o=>{if(o.old){o.ma=D.get(o.id).ma||o.ma}else if(!o.ma){n++;o.ma='TB-'+String(n).padStart(3,'0')}});
+  return {sw,ignored,q0:DI.filter(o=>o.qty0).length};
+}
+function diShow(r){
+  $('#di-step1').hidden=true;$('#di-step2').hidden=false;$('#di-back').hidden=false;$('#di-err').textContent='';
+  const old=DI.filter(o=>o.old).length;$('#di-go').textContent='Thêm '+DI.length+' dòng vào sổ';
+  $('#di-info').textContent=`Đọc được ${DI.length} dòng${old?`, trong đó ${old} dòng đã có trong sổ sẽ được cập nhật`:''}. Anh kiểm tra loại, vị trí, tình trạng rồi bấm thêm.`+(r.sw?` Có ${r.sw} ô ngày bị Excel đảo ngày và tháng, em đã đổi lại.`:'')+(r.q0?` ${r.q0} dòng ghi số lượng 0 được tính là 1.`:'')+(r.ignored.length?' Không dùng cột: '+r.ignored.join(', ')+'.':'');
+  $('#di-body').innerHTML=DI.map((o,i)=>`<tr data-i="${i}"${o.old?' class="old"':''}><td><input type="checkbox" checked aria-label="Thêm dòng ${i+1}"></td><td><select class="di-loai">${LOAI.map(l=>`<option${l===o.loai?' selected':''}>${esc(l)}</option>`).join('')}</select></td><td><input class="di-ten" value="${esc(o.ten)}" title="${esc(o.ghiChu)}"></td><td><input class="di-vt" list="places" value="${esc(o.viTri)}"></td><td><input class="di-nd" value="${esc(o.nguoiDung)}"></td><td><input class="di-sl n" type="number" min="1" value="${o.soLuong}"></td><td><select class="di-st">${DST.map(x=>`<option${x===o.tinhTrang?' selected':''}>${esc(x)}</option>`).join('')}</select></td><td><input class="di-kt" type="date" value="${esc(o.ngayKT)}"></td></tr>`).join('');
+}
+function diReset(){$('#di-step1').hidden=false;$('#di-step2').hidden=true;$('#di-back').hidden=true;$('#di-go').textContent='Đọc danh sách';$('#di-err').textContent='';$('#di-go').disabled=false}
+$('#impD').onclick=()=>{if(!ready()){toast('Sổ đang tải, anh chờ giây lát.');return}diReset();$('#di-file').value='';$('#di-text').value='';$('#dDI').showModal()};
+$('#di-cancel').onclick=()=>$('#dDI').close();
+$('#di-back').onclick=diReset;
+$('#fDI').addEventListener('submit',async e=>{
+  e.preventDefault();const err=$('#di-err');err.textContent='';
+  if(!$('#di-step1').hidden){
+    try{const f=$('#di-file').files&&$('#di-file').files[0];let rows;
+      if(f){if(f.size>15e6){err.textContent='Tệp lớn quá (trên 15 MB).';return}
+        const buf=await f.arrayBuffer();const u=new Uint8Array(buf);
+        if(u[0]===0x50&&u[1]===0x4b)rows=await readXlsx(buf);else if(/\.xls$/i.test(f.name)){err.textContent='Tệp .xls đời cũ, anh mở bằng Excel rồi lưu lại dạng .xlsx.';return}else rows=parseDelim(new TextDecoder().decode(buf))}
+      else if($('#di-text').value.trim())rows=parseDelim($('#di-text').value);
+      else{err.textContent='Anh chọn tệp hoặc dán bảng vào ô.';return}
+      const r=diBuild(rows);if(!DI.length){err.textContent='Không đọc được dòng thiết bị nào.';return}diShow(r);
+    }catch(x){err.textContent=x&&x.message&&!/^(zip|sheet)$/.test(x.message)?x.message:'Không đọc được tệp này. Anh thử lưu lại dạng .xlsx hoặc chép bảng rồi dán vào ô.'}
+    return}
+  const rows=[...document.querySelectorAll('#di-body tr')].filter(r=>r.querySelector('input[type=checkbox]').checked);
+  if(!rows.length){err.textContent='Anh chọn ít nhất một dòng.';return}
+  $('#di-go').disabled=true;let n=0,u=0;
+  for(const tr of rows){const o0=DI[+tr.dataset.i],q=c=>tr.querySelector(c).value.trim();
+    const base=o0.old?{...D.get(o0.id)}:{id:o0.id||nid(),createdAt:o0.createdAt};
+    const o={...base,ma:o0.ma,loai:q('.di-loai'),ten:q('.di-ten'),serial:o0.serial||base.serial||'',soLuong:Math.max(1,Math.round(Number(q('.di-sl'))||1)),viTri:q('.di-vt'),nguoiDung:q('.di-nd'),namSD:o0.namSD||base.namSD||'',nguon:o0.nguon||base.nguon||'',tinhTrang:q('.di-st'),ngayKT:q('.di-kt'),baoHanh:o0.baoHanh||base.baoHanh||'',ghiChu:o0.ghiChu||base.ghiChu||''};
+    if(await put('d',o)){o0.old?u++:n++}}
+  $('#di-go').disabled=false;$('#dDI').close();toast([n?'Đã thêm '+n+' thiết bị':'',u?(n?'cập nhật ':'Đã cập nhật ')+u+' thiết bị':''].filter(Boolean).join(', ')+'.');
+});
+
 
 /* ---------- thống kê ---------- */
 const COL={ok:'var(--ok)',blue:'var(--cblue)',red:'var(--red)',warn:'var(--warn)',gray:'var(--gray)',ink:'var(--ink)',mut:'var(--mut)'};

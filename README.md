@@ -29,6 +29,10 @@ Lần đầu mở trên một máy, ứng dụng yêu cầu tạo tên đăng nh
 
 Sổ chỉ ghi trích yếu, số hiệu, hạn và tình trạng. Không ghi nội dung tài liệu mật, tài liệu nhân sự chưa công bố, mật khẩu hay khóa bí mật.
 
+## Nhập thiết bị từ Excel
+
+Mục Thiết bị có nút "Nhập từ Excel": chọn tệp .xlsx hoặc .csv có dòng tiêu đề, hoặc chép bảng từ Excel rồi dán vào. Phần mềm nhận các cột như Loại (hoặc Mã thiết bị ghi loại), Tên thiết bị, Đơn vị, Vị trí đặt, Người sử dụng, Số lượng, Tình trạng, Ngày kiểm tra, Ghi chú; tự đổi lại ngày bị Excel đảo ngày và tháng khi có căn cứ; hiện bảng để kiểm tra trước khi thêm. Dòng có cột ID trùng với thiết bị đã có thì được cập nhật, không thêm trùng. Tệp chỉ đọc trong trình duyệt, không gửi đi đâu.
+
 ## Danh mục tham mưu cá nhân
 
 Mục Tham mưu cho mỗi người tự nhập vị trí công tác và các nội dung được giao theo quy chế làm việc, văn bản phân công: lĩnh vực, nội dung, căn cứ, sản phẩm, vai trò. Danh mục lưu trong sổ của người dùng (có trong bản sao lưu và đồng bộ Drive), nên ai dùng phần mềm cũng có danh mục riêng. Khi danh mục trống có thể nạp danh mục gợi ý để sửa lại. Từ mỗi việc có thể bấm "Tạo nhiệm vụ" để ghi vào sổ nhiệm vụ, và xuất danh mục ra Excel.
