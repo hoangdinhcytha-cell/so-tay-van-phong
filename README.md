@@ -29,6 +29,10 @@ Lần đầu mở trên một máy, ứng dụng yêu cầu tạo tên đăng nh
 
 Sổ chỉ ghi trích yếu, số hiệu, hạn và tình trạng. Không ghi nội dung tài liệu mật, tài liệu nhân sự chưa công bố, mật khẩu hay khóa bí mật.
 
+## Tệp đính kèm nhiệm vụ
+
+Mỗi nhiệm vụ có thể đính kèm tệp (tối đa 20 MB một tệp). Tệp chỉ lưu trong trình duyệt của máy đang dùng, không gửi lên mạng, không có trong tệp sao lưu JSON và không tự sang máy khác. Không đính kèm văn bản mật.
+
 ## Bản quyền
 
 Phần mềm thuộc bản quyền của Đảng ủy phường Hạc Thành. Liên hệ: đồng chí Hoàng Khắc Định, điện thoại 0912020565, 0523293666, thư điện tử hoangdinhcytha@gmail.com.
