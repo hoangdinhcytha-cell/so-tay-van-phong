@@ -29,6 +29,10 @@ Lần đầu mở trên một máy, ứng dụng yêu cầu tạo tên đăng nh
 
 Sổ chỉ ghi trích yếu, số hiệu, hạn và tình trạng. Không ghi nội dung tài liệu mật, tài liệu nhân sự chưa công bố, mật khẩu hay khóa bí mật.
 
+## Nhập lịch công tác tuần từ tệp
+
+Mục Lịch công tác có nút "Nhập lịch từ tệp": đọc lịch tuần dạng Excel (.xlsx), Word (.docx) hoặc PDF có chữ (không đọc được bản chụp ảnh), hoặc nội dung dán vào. Phần mềm nhận bảng có cột Thứ/ngày, Buổi/Thời gian, Nội dung, Chủ trì, Thành phần, Địa điểm, hoặc lịch viết theo dòng ("Thứ Hai (14/12)", "Sáng: 7h30 …"); dòng chỉ ghi buổi được để giờ mặc định; lịch trùng với lịch đã có được bỏ chọn sẵn. Tệp chỉ đọc trong trình duyệt. Thư viện đọc PDF là PDF.js (giấy phép Apache 2.0) đặt trong thư mục vendor/pdfjs.
+
 ## Nhập thiết bị từ Excel
 
 Mục Thiết bị có nút "Nhập từ Excel": chọn tệp .xlsx hoặc .csv có dòng tiêu đề, hoặc chép bảng từ Excel rồi dán vào. Phần mềm nhận các cột như Loại (hoặc Mã thiết bị ghi loại), Tên thiết bị, Đơn vị, Vị trí đặt, Người sử dụng, Số lượng, Tình trạng, Ngày kiểm tra, Ghi chú; tự đổi lại ngày bị Excel đảo ngày và tháng khi có căn cứ; hiện bảng để kiểm tra trước khi thêm. Dòng có cột ID trùng với thiết bị đã có thì được cập nhật, không thêm trùng. Tệp chỉ đọc trong trình duyệt, không gửi đi đâu.
