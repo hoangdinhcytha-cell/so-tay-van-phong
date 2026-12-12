@@ -33,6 +33,12 @@ Sổ chỉ ghi trích yếu, số hiệu, hạn và tình trạng. Không ghi n�
 
 Mục Lịch công tác có nút "Nhập lịch từ tệp": đọc lịch tuần dạng Excel (.xlsx), Word (.docx) hoặc PDF có chữ (không đọc được bản chụp ảnh), hoặc nội dung dán vào. Phần mềm nhận bảng có cột Thứ/ngày, Buổi/Thời gian, Nội dung, Chủ trì, Thành phần, Địa điểm, hoặc lịch viết theo dòng ("Thứ Hai (14/12)", "Sáng: 7h30 …"); dòng chỉ ghi buổi được để giờ mặc định; lịch trùng với lịch đã có được bỏ chọn sẵn. Tệp chỉ đọc trong trình duyệt. Thư viện đọc PDF là PDF.js (giấy phép Apache 2.0) đặt trong thư mục vendor/pdfjs.
 
+Lịch tuần hiển thị và xuất Excel theo mẫu lịch làm việc: phần đầu (cơ quan cấp trên, cơ quan ban hành, địa danh, ngày tháng), tên lịch, các cột Thứ, Ngày | Thời gian (8h, 13h30) | Nội dung công việc | Địa điểm | Thành phần | Lãnh đạo VP, và phần "Trực Văn phòng" ở cuối. Khi nhập từ tệp Word theo mẫu, phần mềm lấy phần đầu, tên lịch và các dòng trực Thứ 7, Chủ nhật; có thể sửa ở nút "Mẫu lịch".
+
+## Nhập danh bạ từ tệp
+
+Mục Danh bạ có nút "Tải tệp mẫu" (Excel cùng cột với bản xuất danh bạ) và "Nhập từ tệp": nhận Excel (.xlsx), bảng trong Word (.docx), CSV hoặc bảng dán vào, có cột Họ và tên và ít nhất một trong các cột Chức vụ, Cơ quan đơn vị, Điện thoại. Số điện thoại bị Excel mất số 0 đầu được thêm lại; dòng tiêu đề nhóm (ví dụ "I. LÃNH ĐẠO ĐẢNG ỦY") được dùng làm nhóm khi tệp không có cột Nhóm; người đã có (cùng họ tên và số điện thoại) được cập nhật, không thêm trùng.
+
 ## Nhập thiết bị từ Excel
 
 Mục Thiết bị có nút "Nhập từ Excel": chọn tệp .xlsx hoặc .csv có dòng tiêu đề, hoặc chép bảng từ Excel rồi dán vào. Phần mềm nhận các cột như Loại (hoặc Mã thiết bị ghi loại), Tên thiết bị, Đơn vị, Vị trí đặt, Người sử dụng, Số lượng, Tình trạng, Ngày kiểm tra, Ghi chú; tự đổi lại ngày bị Excel đảo ngày và tháng khi có căn cứ; hiện bảng để kiểm tra trước khi thêm. Dòng có cột ID trùng với thiết bị đã có thì được cập nhật, không thêm trùng. Tệp chỉ đọc trong trình duyệt, không gửi đi đâu.
