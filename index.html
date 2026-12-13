@@ -947,7 +947,9 @@ const GCB='133854018549-kusfr63eg20fijlv92og1up2ps12ug87.apps.googleusercontent.
 const gcid=()=>localStorage.getItem('sotay-gcid')||GCB;
 const mask=e=>{const [a,b]=String(e).split('@');return (a||'').slice(0,2)+'***@'+(b||'')};
 function gLib(){return new Promise((ok,no)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=()=>ok();sc.onerror=()=>no(new Error('lib'));document.head.appendChild(sc)})}
-let gPend=null;
+const LKD='sotay-vanphong-v1';
+function gSwap(a,b){try{const cur=localStorage.getItem(LKD);if(cur!=null)localStorage.setItem(LKD+'@'+a,cur);const nx=localStorage.getItem(LKD+'@'+b);if(nx!=null){localStorage.setItem(LKD,nx);localStorage.removeItem(LKD+'@'+b)}else localStorage.removeItem(LKD)}catch(e){}
+  if(started&&window.sotayReset)window.sotayReset()}
 let started=false;
 function open(){
   sessionStorage.setItem(SK,'1');document.body.classList.remove('locked');
@@ -955,7 +957,7 @@ function open(){
   const o=get(),w=document.getElementById('who');if(w&&o)w.textContent=o.ten||o.u||'';
   if(!started){started=true;window.sotayStart&&window.sotayStart()}else if(window.sotayOnOpen)window.sotayOnOpen();
 }
-function lock(){sessionStorage.removeItem(SK);document.body.classList.add('locked');window.sotayG=null;gPend=null;if(window.sotayOnLock)window.sotayOnLock();const o=get();q('#li-u').value=o?o.u:'';show(!o?'#lk-setup':o.h?'#lk-login':null)}
+function lock(){sessionStorage.removeItem(SK);document.body.classList.add('locked');window.sotayG=null;if(window.sotayOnLock)window.sotayOnLock();const o=get();q('#li-u').value=o?o.u:'';show(!o?'#lk-setup':o.h?'#lk-login':null)}
 q('#lk-gbtn').onclick=async()=>{const err=q('#lk-gerr');err.textContent='';
   try{await gLib()}catch(e){err.textContent='Không tải được phần đăng nhập Google. Anh kiểm tra kết nối mạng.';return}
   const o0=get();
@@ -968,9 +970,10 @@ q('#lk-gbtn').onclick=async()=>{const err=q('#lk-gerr');err.textContent='';
       const g={tok:r.access_token,exp:Date.now()+(Number(r.expires_in)||3600)*1000,email:em,drive:!google.accounts.oauth2.hasGrantedAllScopes||google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/drive.file')};
       const o=get();
       if(!o){save({u:em,g:em,ten:String(info.name||'')});window.sotayG=g;open();return}
-      if(o.g){if(o.g===em){if(info.name&&!o.ten){o.ten=String(info.name);save(o)}window.sotayG=g;open();return}
-        err.textContent='Sổ trên máy này đã gắn với Gmail '+mask(o.g)+'. Anh chọn đúng Gmail đó, hoặc đăng nhập bằng mật khẩu.';return}
-      gPend=g;show('#lk-login');q('#li-err').textContent='Lần đầu dùng Gmail '+em+' trên máy này: anh nhập mật khẩu sổ một lần để gắn Gmail vào sổ.';
+      if(o.g&&o.g!==em){
+        if(!confirm('Sổ trên máy này đang dùng Gmail '+mask(o.g)+'.\nChuyển sang Gmail '+em+'?\n\nDữ liệu của Gmail cũ vẫn được giữ trên máy này và trong Drive của Gmail đó; khi đăng nhập lại Gmail cũ sẽ thấy lại.'))return;
+        gSwap(o.g,em);o.ten=String(info.name||'')}
+      o.g=em;if(info.name&&!o.ten)o.ten=String(info.name);save(o);window.sotayG=g;open();
     },
     error_callback:e=>{const t=e&&e.type;err.textContent=t==='popup_closed'?'Anh đã đóng cửa sổ đăng nhập Google.':t==='popup_failed_to_open'?'Trình duyệt chặn cửa sổ đăng nhập. Anh cho phép cửa sổ bật lên rồi bấm lại.':'Chưa đăng nhập được bằng Gmail, anh thử lại.'}});
   c.requestAccessToken({prompt:o0&&o0.g?'':'select_account'});
@@ -986,7 +989,7 @@ q('#lk-codeok').onclick=()=>{q('#lk-codeval').textContent='';open()};
 q('#lk-login').onsubmit=async e=>{e.preventDefault();const err=q('#li-err');
   if(Date.now()<waitUntil){err.textContent='Nhập sai nhiều lần. Anh chờ '+Math.ceil((waitUntil-Date.now())/1000)+' giây rồi thử lại.';return}
   const o=get();const ok=o&&q('#li-u').value.trim()===o.u&&await checkPw(o,q('#li-p').value);
-  if(ok){fails=0;err.textContent='';if(gPend){o.g=gPend.email;save(o);window.sotayG=gPend;gPend=null}open();return}
+  if(ok){fails=0;err.textContent='';open();return}
   fails++;q('#li-p').value='';if(fails>=5){waitUntil=Date.now()+30000;fails=0}
   err.textContent='Tên đăng nhập hoặc mật khẩu chưa đúng.'};
 q('#li-forgot').onclick=()=>{q('#fg-err').textContent='';show('#lk-forgot')};
@@ -2709,6 +2712,7 @@ async function gsAuto(){const g=window.sotayG;window.sotayG=null;if(!g||!g.tok||
   if(g.drive===false){gsBtn('Bấm để đồng bộ','err');toast('Anh chưa cho phép truy cập Google Drive, nên sổ chưa đồng bộ. Bấm nút Đồng bộ Drive để cho phép.');return}
   GS.tok=g.tok;GS.exp=g.exp;GS.on=true;try{localStorage.setItem('sotay-gs','1')}catch(e){}await gsSync();gsPoll()}
 window.sotayOnOpen=()=>{try{$('#who').textContent=(x=>x.ten||x.u||'')(JSON.parse(localStorage.getItem('sotay-khoa')||'{}'))}catch(e){}window.sotayCpInit&&window.sotayCpInit();gsAuto()};
+window.sotayReset=()=>{GS.folder=null;GS.file=null;[T,R,D,E,C,M,P,N].forEach(m=>m.clear());loadLocal();render()};
 window.sotayOnLock=()=>{GS.tok=null;GS.exp=0;GS.on=false;clearInterval(GS.poll);if(localStorage.getItem('sotay-gs')==='1')gsBtn('Bấm để đồng bộ','err')};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&GS.on&&GS.tok&&Date.now()<GS.exp-60000)gsPush()});
 if(localStorage.getItem('sotay-gs')==='1')gsBtn('Bấm để đồng bộ','err');

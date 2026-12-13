@@ -55,7 +55,7 @@ Mỗi nhiệm vụ có thể đính kèm tệp (tối đa 20 MB một tệp). Kh
 
 ## Đăng nhập bằng Gmail
 
-Màn hình đăng nhập có nút "Đăng nhập bằng Gmail". Lần đầu trên một máy, Gmail đăng nhập được gắn với sổ của máy đó; các lần sau chỉ Gmail đó (hoặc mật khẩu, nếu có) mở được sổ. Khi đăng nhập bằng Gmail, sổ tự nối Google Drive của Gmail đó và đồng bộ ngay, nên máy tính và điện thoại dùng chung một sổ. Máy đã có mật khẩu thì nhập mật khẩu một lần để gắn Gmail. Có thể đặt mật khẩu dự phòng ở mục Dữ liệu. Khi ứng dụng Google còn ở chế độ thử nghiệm, chỉ các Gmail có trong danh sách người dùng thử đăng nhập được.
+Màn hình đăng nhập có nút "Đăng nhập bằng Gmail". Bấm nút, chọn Gmail là vào sổ ngay, không cần mật khẩu; sổ tự nối Google Drive của Gmail đó và đồng bộ, nên máy tính và điện thoại dùng chung một sổ. Đăng nhập bằng Gmail khác thì sổ hỏi trước khi chuyển; dữ liệu của Gmail cũ vẫn giữ trên máy và trong Drive của Gmail đó. Có thể đặt mật khẩu dự phòng ở mục Dữ liệu. Khi ứng dụng Google còn ở chế độ thử nghiệm, chỉ các Gmail có trong danh sách người dùng thử đăng nhập được.
 
 ## Số điện thoại cá nhân và Ghi chú
 
