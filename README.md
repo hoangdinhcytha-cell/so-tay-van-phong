@@ -53,6 +53,14 @@ Nút "Dán danh sách nhiệm vụ" nhận nguyên đoạn nhiệm vụ chép t�
 
 Mỗi nhiệm vụ có thể đính kèm tệp (tối đa 20 MB một tệp). Khi chưa bật đồng bộ, tệp chỉ lưu trong trình duyệt của máy đang dùng. Không đính kèm văn bản mật.
 
+## Đăng nhập bằng Gmail
+
+Màn hình đăng nhập có nút "Đăng nhập bằng Gmail". Lần đầu trên một máy, Gmail đăng nhập được gắn với sổ của máy đó; các lần sau chỉ Gmail đó (hoặc mật khẩu, nếu có) mở được sổ. Khi đăng nhập bằng Gmail, sổ tự nối Google Drive của Gmail đó và đồng bộ ngay, nên máy tính và điện thoại dùng chung một sổ. Máy đã có mật khẩu thì nhập mật khẩu một lần để gắn Gmail. Có thể đặt mật khẩu dự phòng ở mục Dữ liệu. Khi ứng dụng Google còn ở chế độ thử nghiệm, chỉ các Gmail có trong danh sách người dùng thử đăng nhập được.
+
+## Số điện thoại cá nhân và Ghi chú
+
+Mục "Số điện thoại cá nhân" là danh bạ riêng (khác Danh bạ cơ quan): thêm, sửa, xóa từng số; nhập cả danh bạ từ tệp vCard (.vcf), Google CSV (xuất ở contacts.google.com) hoặc Excel; số trùng được cập nhật; có nút gọi, nhắn tin, Zalo; ngày sinh sắp tới hiện ở Tổng quan. Mục "Ghi chú" ghi nhanh việc cần nhớ, có nhãn, màu, ghim, ngày cần nhớ, ô đánh dấu việc ([ ]), và chuyển ghi chú thành nhiệm vụ. Cả hai mục nằm trong bản sao lưu và đồng bộ Drive.
+
 ## Đồng bộ Google Drive
 
 Bấm nút **Đồng bộ Drive** trên thanh trên cùng và cho phép truy cập. Dữ liệu và tệp đính kèm được lưu vào thư mục "Sổ tay văn phòng - Dữ liệu đồng bộ" trong Google Drive của tài khoản đăng nhập; máy khác đăng nhập cùng tài khoản sẽ thấy cùng dữ liệu. Ứng dụng chỉ có quyền với tệp do chính nó tạo, không đọc được tệp khác trong Drive. Chỉ tài khoản đã được thêm vào danh sách người dùng thử của dự án Google Cloud mới đăng nhập được.
