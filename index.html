@@ -823,8 +823,8 @@ a.tep-dl{text-decoration:none}
 <dialog id="dCI" style="max-width:1100px"><form id="fCI" novalidate>
   <h2>Nhập danh bạ từ tệp</h2>
   <div id="ci-step1">
-    <p class="hint">Chọn tệp Excel (.xlsx), Word (.docx, bảng) hoặc CSV có dòng tiêu đề như tệp mẫu: STT, Họ và tên, Chức vụ, Cơ quan đơn vị, Nhóm, Điện thoại, Điện thoại khác, Thư điện tử, Ghi chú. Thiếu cột nào cũng được. Hoặc chép bảng trong Excel rồi dán vào ô dưới (gồm cả dòng tiêu đề). Nút <b>Tải tệp mẫu</b> cho ra tệp Excel đúng mẫu để điền.</p>
-    <div class="fg"><div class="w"><label for="ci-file">Tệp danh bạ</label><input id="ci-file" type="file" accept=".xlsx,.docx,.csv,.txt,.tsv"></div>
+    <p class="hint">Nhận tệp danh bạ vCard (.vcf) xuất từ Gmail hoặc điện thoại, Google CSV, hoặc tệp Excel (.xlsx), Word (.docx, bảng), CSV có dòng tiêu đề như tệp mẫu: STT, Họ và tên, Chức vụ, Cơ quan đơn vị, Nhóm, Điện thoại, Điện thoại khác, Thư điện tử, Ghi chú. Thiếu cột nào cũng được. Hoặc chép bảng trong Excel rồi dán vào ô dưới (gồm cả dòng tiêu đề). Nút <b>Tải tệp mẫu</b> cho ra tệp Excel đúng mẫu để điền.</p>
+    <div class="fg"><div class="w"><label for="ci-file">Tệp danh bạ</label><input id="ci-file" type="file" accept=".vcf,.vcard,.xlsx,.docx,.csv,.txt,.tsv,text/vcard,text/x-vcard,text/directory"></div>
     <div class="w"><label for="ci-text">Hoặc dán bảng</label><textarea id="ci-text" rows="6"></textarea></div></div>
   </div>
   <div id="ci-step2" hidden>
@@ -2392,7 +2392,7 @@ function ciMap(h){const used={},map=[];h.forEach((x,i)=>{const n=diN(x).replace(
   if(f)used[f]=1;map[i]=f});return map}
 const ciTel=v=>{let t=String(v||'').trim();if(!t)return '';if(/^\d+(\.0+)?$/.test(t))t=t.replace(/\.0+$/,'');if(/^[1-9]\d{8}$/.test(t))t='0'+t;else if(/^84[1-9]\d{8}$/.test(t))t='0'+t.slice(2);return t};
 let CI=[];
-function ciBuild(tables){
+function ciBuild(tables,noGrp){
   for(const rows of tables){let hi=-1,map=null;
     for(let i=0;i<Math.min(rows.length,15);i++){const m=ciMap(rows[i]);if(m.includes('hoTen')&&(m.includes('dienThoai')||m.includes('chucVu')||m.includes('donVi'))){hi=i;map=m;break}}
     if(hi<0)continue;
@@ -2400,7 +2400,7 @@ function ciBuild(tables){
     for(const r of rows.slice(hi+1)){const g=k=>{const i=col(k);return i<0?'':String(r[i]??'').replace(/\s+/g,' ').trim()};
       const cells=r.map(x=>String(x??'').trim()).filter(Boolean);if(!cells.length)continue;
       let ht=g('hoTen');const tels=[g('dienThoai'),g('dienThoai2')].join(' / ').split(/\s*[\/;,|]\s*|\s{2,}|\n/).map(ciTel).filter(Boolean);
-      if(!tels.length&&!g('chucVu')&&!g('email')&&cells.length<=2&&(!/^\d+$/.test(cells[0]))){const t=cells.join(' ').replace(/^([IVXLC]+|[A-Z]|\d+)[.)]\s*/,'');if(t.length<80){grp=t.charAt(0).toUpperCase()+t.slice(1).toLowerCase();continue}}
+      if(!noGrp&&!tels.length&&!g('chucVu')&&!g('email')&&cells.length<=2&&(!/^\d+$/.test(cells[0]))){const t=cells.join(' ').replace(/^([IVXLC]+|[A-Z]|\d+)[.)]\s*/,'');if(t.length<80){grp=t.charAt(0).toUpperCase()+t.slice(1).toLowerCase();continue}}
       if(!ht)continue;
       const o={hoTen:ht,chucVu:g('chucVu'),donVi:g('donVi'),nhom:'',dienThoai:tels[0]||'',dienThoai2:tels.slice(1).join(' / '),email:g('email').toLowerCase(),ghiChu:g('ghiChu')};
       const nh=g('nhom')||grp,nk=NHOM.find(x=>diN(x)===diN(nh));o.nhom=nk||nh||'Khác';
@@ -2411,6 +2411,9 @@ function ciBuild(tables){
   }
   return {list:[],ign:[]};
 }
+const CI_HDR=['Họ và tên','Chức vụ','Cơ quan đơn vị','Nhóm','Điện thoại','Điện thoại khác','Thư điện tử','Ghi chú'];
+function ciRows(list){const t=[CI_HDR,...list.filter(x=>(x.hoTen||'').trim()&&(x.tels.length||x.email)).map(x=>[x.hoTen,x.chucVu||(x.donVi?'':x.coQuan)||'',x.donVi||'',x.nhom||'',telN(x.tels[0])||'',x.tels.slice(1).map(telN).filter(Boolean).join(' / '),x.email||'',x.ghiChu||''])];t.vcf=true;return t}
+function ciTxt(t){if(/BEGIN:VCARD/i.test(t)){const r=[ciRows(vcfParse(t))];r.vcf=true;return r}return [parseDelim(t)]}
 function ciShow(r){
   $('#ci-step1').hidden=true;$('#ci-step2').hidden=false;$('#ci-back').hidden=false;$('#ci-err').textContent='';
   const old=CI.filter(o=>o.oldId).length;$('#ci-go').textContent='Thêm '+CI.length+' liên hệ';
@@ -2430,10 +2433,12 @@ $('#fCI').addEventListener('submit',async e=>{
         const buf=await f.arrayBuffer(),u=new Uint8Array(buf);
         if(u[0]===0x50&&u[1]===0x4b){const z=await unzipXlsx(buf);if(z.files['word/document.xml'])tables=(await readDocx(buf)).filter(p=>p.t).map(p=>p.t);else tables=[await readXlsx(buf)]}
         else if(/\.(xls|doc)$/i.test(f.name)){err.textContent='Tệp đời cũ (.xls, .doc). Anh mở bằng Excel hoặc Word rồi lưu lại dạng .xlsx hoặc .docx.';return}
-        else tables=[parseDelim(new TextDecoder().decode(buf))]}
-      else if($('#ci-text').value.trim())tables=[parseDelim($('#ci-text').value)];
+        else{let t=new TextDecoder().decode(buf);if(u[0]===0xff&&u[1]===0xfe)t=new TextDecoder('utf-16le').decode(buf);tables=ciTxt(t)}}
+      else if($('#ci-text').value.trim())tables=ciTxt($('#ci-text').value);
       else{err.textContent='Anh chọn tệp hoặc dán bảng vào ô.';return}
-      const r=ciBuild(tables);CI=r.list;if(!CI.length){err.textContent='Không tìm thấy bảng có cột Họ và tên. Anh thử dùng tệp mẫu.';return}ciShow(r);
+      let r=ciBuild(tables,tables.vcf);
+      if(!r.list.length&&!tables.vcf){const gl=tabParse(tables[0]||[]);if(gl.length){r=ciBuild([ciRows(gl)],true)}}
+      CI=r.list;if(!CI.length){err.textContent=tables.vcf?'Tệp vCard không có người nào có số điện thoại hoặc thư điện tử.':'Không tìm thấy bảng có cột Họ và tên. Anh thử dùng tệp mẫu, hoặc tệp vCard (.vcf), Google CSV.';return}ciShow(r);
     }catch(x){err.textContent='Không đọc được tệp này. Anh thử lưu lại dạng .xlsx hoặc chép bảng rồi dán vào ô.'}
     return}
   const rows=[...document.querySelectorAll('#ci-body tr')].filter(r=>r.querySelector('input[type=checkbox]').checked);
@@ -2520,7 +2525,7 @@ function vcfParse(txt){
     else if(name==='TEL')c.tels.push(un(val).replace(/^tel:/i,''));else if(name==='EMAIL')c.emails.push(un(val));else if(name==='BDAY')c.bday=un(val);
     else if(name==='ORG')c.org=val.split(';').map(un).filter(Boolean).join(', ');else if(name==='TITLE')c.title=un(val);else if(name==='NOTE')c.note=un(val);else if(name==='UID')c.uid=un(val);
     else if(name==='CATEGORIES'||name==='X-GROUP-MEMBERSHIP')c.cats.push(...val.split(',').map(un))}
-  return out.map(c=>({hoTen:c.fn||c.n||'',tels:c.tels,email:c.emails[0]||'',ngaySinh:c.bday||'',coQuan:[c.title,c.org].filter(Boolean).join(', '),ghiChu:c.note||'',nhom:c.cats.find(x=>x&&!/^(mycontacts|starred|my contacts)$/i.test(x))||'',sao:c.cats.some(x=>/^starred$/i.test(x))}));
+  return out.map(c=>({chucVu:c.title||'',donVi:c.org||'',hoTen:c.fn||c.n||'',tels:c.tels,email:c.emails[0]||'',ngaySinh:c.bday||'',coQuan:[c.title,c.org].filter(Boolean).join(', '),ghiChu:c.note||'',nhom:c.cats.find(x=>x&&!/^(mycontacts|starred|my contacts)$/i.test(x))||'',sao:c.cats.some(x=>/^starred$/i.test(x))}));
 }
 function tabParse(rows){
   let hi=rows.findIndex(r=>r.some(x=>/^(name|first name|given name|họ (và )?tên|tên|full name|display name|tên liên hệ)$/i.test(diN(x))));if(hi<0)return [];
@@ -2530,8 +2535,8 @@ function tabParse(rows){
   const iB=one(/^(birthday|ngày sinh)$/),iO=one(/^(organization( 1)? - name|organization name|company|cơ quan.*|đơn vị)$/),iTi=one(/^(organization( 1)? - title|organization title|job title|chức vụ)$/),iNo=one(/^(notes|ghi chú)$/),iG=one(/^(group membership|labels|categories|nhóm)$/);
   const g=(r,i)=>i==null||i<0?'':String(r[i]??'').trim();
   return rows.slice(hi+1).map(r=>{const labs=g(r,iG).split(/\s*:::\s*|\s*;\s*/).map(x=>x.replace(/^\*\s*/,'').trim()).filter(Boolean);
-    let ht=g(r,iName)||[g(r,iF),g(r,iM),g(r,iL)].filter(Boolean).join(' ');
-    return {hoTen:ht,tels:iT.flatMap(i=>g(r,i).split(/\s*:::\s*|\s*\/\s*|\s*;\s*/)).filter(Boolean),email:(iE.map(i=>g(r,i).split(/\s*:::\s*/)[0]).find(Boolean)||''),ngaySinh:g(r,iB),coQuan:[g(r,iTi),g(r,iO)].filter(Boolean).join(', '),ghiChu:g(r,iNo),nhom:labs.find(x=>!/^(mycontacts|starred|my contacts|other contacts)$/i.test(x))||'',sao:labs.some(x=>/^starred$/i.test(x))}});
+    let ht=g(r,iName)||[g(r,iL),g(r,iM),g(r,iF)].filter(Boolean).join(' ');
+    return {chucVu:g(r,iTi),donVi:g(r,iO),hoTen:ht,tels:iT.flatMap(i=>g(r,i).split(/\s*:::\s*|\s*\/\s*|\s*;\s*/)).filter(Boolean),email:(iE.map(i=>g(r,i).split(/\s*:::\s*/)[0]).find(Boolean)||''),ngaySinh:g(r,iB),coQuan:[g(r,iTi),g(r,iO)].filter(Boolean).join(', '),ghiChu:g(r,iNo),nhom:labs.find(x=>!/^(mycontacts|starred|my contacts|other contacts)$/i.test(x))||'',sao:labs.some(x=>/^starred$/i.test(x))}});
 }
 let PI=[];
 function piBuild(list){
@@ -2618,7 +2623,7 @@ $('#syncP').onclick=async()=>{if(!ready()){toast('Sổ đang tải, anh chờ gi
     if(!PI.length){toast('Danh bạ Gmail chưa có số nào.');return}
     piReset();$('#dPI').showModal();piShow(r);$('#pi-autow').hidden=false;$('#pi-auto').checked=localStorage.getItem('sotay-ct-auto')==='1';
     $('#pi-info').textContent='Danh bạ Gmail '+gmailOf()+': '+$('#pi-info').textContent;
-  }catch(e){toast(ctErr(e))}finally{b.disabled=false;b.textContent='Đồng bộ từ Gmail'}};
+  }catch(e){const m=ctErr(e);toast(m);banner(m,true)}finally{b.disabled=false;b.textContent='Đồng bộ từ Gmail'}};
 $('#pi-auto').onchange=()=>{try{localStorage.setItem('sotay-ct-auto',$('#pi-auto').checked?'1':'0')}catch(e){}};
 async function ctAuto(tok){if(!tok||localStorage.getItem('sotay-ct-auto')!=='1')return;
   try{const r=piBuild(await ctFetch(tok)),seen=ctSeenGet();let n=0,u=0;
