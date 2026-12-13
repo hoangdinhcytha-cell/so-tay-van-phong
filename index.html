@@ -2535,9 +2535,12 @@ function tabParse(rows){
   const iB=one(/^(birthday|ngày sinh)$/),iO=one(/^(organization( 1)? - name|organization name|company|cơ quan.*|đơn vị)$/),iTi=one(/^(organization( 1)? - title|organization title|job title|chức vụ)$/),iNo=one(/^(notes|ghi chú)$/),iG=one(/^(group membership|labels|categories|nhóm)$/);
   const g=(r,i)=>i==null||i<0?'':String(r[i]??'').trim();
   return rows.slice(hi+1).map(r=>{const labs=g(r,iG).split(/\s*:::\s*|\s*;\s*/).map(x=>x.replace(/^\*\s*/,'').trim()).filter(Boolean);
-    let ht=g(r,iName)||[g(r,iL),g(r,iM),g(r,iF)].filter(Boolean).join(' ');
+    let ht=g(r,iName)||vnName(g(r,iF),g(r,iM),g(r,iL));
     return {chucVu:g(r,iTi),donVi:g(r,iO),hoTen:ht,tels:iT.flatMap(i=>g(r,i).split(/\s*:::\s*|\s*\/\s*|\s*;\s*/)).filter(Boolean),email:(iE.map(i=>g(r,i).split(/\s*:::\s*/)[0]).find(Boolean)||''),ngaySinh:g(r,iB),coQuan:[g(r,iTi),g(r,iO)].filter(Boolean).join(', '),ghiChu:g(r,iNo),nhom:labs.find(x=>!/^(mycontacts|starred|my contacts|other contacts)$/i.test(x))||'',sao:labs.some(x=>/^starred$/i.test(x))}});
 }
+const VN_HO=/^(nguyễn|trần|lê|phạm|hoàng|huỳnh|phan|vũ|võ|đặng|bùi|đỗ|hồ|ngô|dương|lý|lương|đinh|trịnh|đoàn|mai|cao|lâm|tạ|hà|tô|đào|vương|chu|quách|trương|thái|triệu|văn|kiều|khúc|lại|tống|mạc|phùng|nông|đàm|lưu|hứa|la|từ|giang|tăng|châu|doãn|cù|hàn|lục|thân|mạnh|quan|quang|lò|ninh|bạch|đồng|phí|vi|kim|nghiêm|tôn)$/i;
+function vnName(f,m,l){f=f||'';m=m||'';l=l||'';const ho=x=>VN_HO.test(x.split(' ')[0]||'');
+  return (l&&ho(l)&&!ho(f)?[l,m,f]:[f,m,l]).filter(Boolean).join(' ')}
 let PI=[];
 function piBuild(list){
   const seen=new Set(),out=[];let skip=0;
