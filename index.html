@@ -499,6 +499,7 @@ a.tep-dl{text-decoration:none}
     <div class="f"><label for="pq">Tìm</label><input id="pq" type="search" placeholder="Tên, số điện thoại, cơ quan, ghi chú"></div>
     <div class="f"><label for="pg">Nhóm</label><select id="pg"></select></div>
     <button class="pri" id="addP">Thêm số điện thoại</button>
+    <button id="syncP">Đồng bộ từ Gmail</button>
     <button id="impP">Nhập từ tệp danh bạ</button>
     <button id="xP">Xuất Excel</button>
   </div>
@@ -780,13 +781,14 @@ a.tep-dl{text-decoration:none}
   <h2>Nhập số điện thoại từ tệp danh bạ</h2>
   <div id="pi-step1">
     <p class="hint">Nhận tệp danh bạ Google (vCard .vcf hoặc Google CSV), tệp .vcf xuất từ điện thoại, hoặc Excel, CSV có cột Họ tên và Điện thoại.</p>
-    <p class="hint">Lấy danh bạ đã lưu trong Gmail: mở contacts.google.com, bấm <b>Xuất</b>, chọn <b>vCard</b> hoặc <b>Google CSV</b>. Lưu tệp vào máy hoặc vào Google Drive. Trên điện thoại, khi bấm chọn tệp dưới đây có thể chọn thẳng tệp trong Drive.</p>
-    <div class="fg"><div class="w"><label for="pi-file">Tệp danh bạ</label><input id="pi-file" type="file" accept=".vcf,.vcard,.csv,.xlsx,.txt,text/vcard,text/x-vcard"></div>
+    <p class="hint">Cách nhanh nhất: đóng hộp này và bấm <b>Đồng bộ từ Gmail</b>, sổ tự đọc danh bạ của Gmail đang đăng nhập. Hoặc lấy tệp: mở contacts.google.com, bấm <b>Xuất</b>, chọn <b>vCard</b> hoặc <b>Google CSV</b>. Lưu tệp vào máy hoặc vào Google Drive. Trên điện thoại, khi bấm chọn tệp dưới đây có thể chọn thẳng tệp trong Drive.</p>
+    <div class="fg"><div class="w"><label for="pi-file">Tệp danh bạ</label><input id="pi-file" type="file" accept=".vcf,.vcard,.csv,.xlsx,.txt,text/vcard,text/x-vcard,text/directory"></div>
     <div class="w"><label for="pi-text">Hoặc dán bảng (Họ tên, Điện thoại…)</label><textarea id="pi-text" rows="5"></textarea></div></div>
   </div>
   <div id="pi-step2" hidden>
     <p class="hint" id="pi-info"></p>
     <p><label class="chk"><input type="checkbox" id="pi-all" checked> Chọn tất cả</label></p>
+    <p id="pi-autow" hidden><label class="chk"><input type="checkbox" id="pi-auto"> Mỗi lần đăng nhập bằng Gmail, tự lấy thêm số mới từ danh bạ Gmail</label></p>
     <div style="overflow:auto;max-height:58vh"><table class="di-t"><thead><tr><th></th><th>Họ tên</th><th>Điện thoại</th><th>Điện thoại khác</th><th>Nhóm</th><th>Ngày sinh</th><th>Thư điện tử</th></tr></thead><tbody id="pi-body"></tbody></table></div>
   </div>
   <p class="err" id="pi-err"></p>
@@ -961,13 +963,13 @@ function lock(){sessionStorage.removeItem(SK);document.body.classList.add('locke
 q('#lk-gbtn').onclick=async()=>{const err=q('#lk-gerr');err.textContent='';
   try{await gLib()}catch(e){err.textContent='Không tải được phần đăng nhập Google. Anh kiểm tra kết nối mạng.';return}
   const o0=get();
-  const c=google.accounts.oauth2.initTokenClient({client_id:gcid(),scope:'openid email profile https://www.googleapis.com/auth/drive.file',login_hint:(o0&&o0.g)||'',
+  const c=google.accounts.oauth2.initTokenClient({client_id:gcid(),scope:'openid email profile https://www.googleapis.com/auth/drive.file'+(localStorage.getItem('sotay-ct-auto')==='1'?' https://www.googleapis.com/auth/contacts.readonly':''),login_hint:(o0&&o0.g)||'',
     callback:async r=>{
       if(r.error){err.textContent='Anh chưa cho phép đăng nhập bằng Gmail.';return}
       let info=null;try{const res=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+r.access_token}});if(res.ok)info=await res.json()}catch(e){}
       const em=String(info&&info.email||'').toLowerCase();
       if(!em||info.email_verified===false){err.textContent='Chưa lấy được địa chỉ Gmail. Anh thử lại.';return}
-      const g={tok:r.access_token,exp:Date.now()+(Number(r.expires_in)||3600)*1000,email:em,drive:!google.accounts.oauth2.hasGrantedAllScopes||google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/drive.file')};
+      const g={tok:r.access_token,exp:Date.now()+(Number(r.expires_in)||3600)*1000,email:em,drive:!google.accounts.oauth2.hasGrantedAllScopes||google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/drive.file'),ct:localStorage.getItem('sotay-ct-auto')==='1'&&!!google.accounts.oauth2.hasGrantedAllScopes&&google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/contacts.readonly')};
       const o=get();
       if(!o){save({u:em,g:em,ten:String(info.name||'')});window.sotayG=g;open();return}
       if(o.g&&o.g!==em){
@@ -2507,16 +2509,16 @@ function qpDec(s,cs){const b=[];for(let i=0;i<s.length;i++){if(s[i]==='='&&/^[0-
 function vcfParse(txt){
   const raw=String(txt).replace(/\r\n?/g,'\n').split('\n'),lines=[];
   for(const l of raw){if(/^[ \t]/.test(l)&&lines.length){lines[lines.length-1]+=l.slice(1);continue}
-    if(lines.length&&/ENCODING=QUOTED-PRINTABLE/i.test(lines[lines.length-1])&&/=$/.test(lines[lines.length-1])){lines[lines.length-1]=lines[lines.length-1].slice(0,-1)+l;continue}lines.push(l)}
+    if(lines.length&&/QUOTED-PRINTABLE/i.test(lines[lines.length-1].split(':')[0])&&/=$/.test(lines[lines.length-1])){lines[lines.length-1]=lines[lines.length-1].slice(0,-1)+l;continue}lines.push(l)}
   const out=[];let c=null;const un=v=>v.replace(/\\n/gi,'\n').replace(/\\([,;\\])/g,'$1').trim();
-  for(const l of lines){const i=l.indexOf(':');if(i<0)continue;let key=l.slice(0,i),val=l.slice(i+1);const parts=key.split(';'),name=parts[0].replace(/^item\d+\./i,'').toUpperCase(),prm=parts.slice(1).join(';');
-    if(name==='BEGIN'&&/vcard/i.test(val)){c={tels:[],emails:[],cats:[]};continue}
+  for(const l of lines){const i=l.indexOf(':');if(i<0)continue;let key=l.slice(0,i),val=l.slice(i+1);const parts=key.split(';'),name=parts[0].replace(/^[\w-]+\./,'').toUpperCase(),prm=parts.slice(1).join(';');
+    if(name==='BEGIN'&&/vcard/i.test(val)){c={tels:[],emails:[],cats:[],uid:''};continue}
     if(!c)continue;
     if(name==='END'){out.push(c);c=null;continue}
-    if(/ENCODING=QUOTED-PRINTABLE/i.test(prm)){const cs=(prm.match(/CHARSET=([^;:]+)/i)||[])[1];val=qpDec(val,cs)}
+    if(/QUOTED-PRINTABLE/i.test(prm)){const cs=(prm.match(/CHARSET=([^;:]+)/i)||[])[1];val=qpDec(val,cs)}
     if(name==='FN')c.fn=un(val);else if(name==='N'){const n=val.split(';').map(un);c.n=[n[3],n[1],n[2],n[0],n[4]].filter(Boolean).join(' ')}
-    else if(name==='TEL')c.tels.push(un(val));else if(name==='EMAIL')c.emails.push(un(val));else if(name==='BDAY')c.bday=un(val);
-    else if(name==='ORG')c.org=val.split(';').map(un).filter(Boolean).join(', ');else if(name==='TITLE')c.title=un(val);else if(name==='NOTE')c.note=un(val);
+    else if(name==='TEL')c.tels.push(un(val).replace(/^tel:/i,''));else if(name==='EMAIL')c.emails.push(un(val));else if(name==='BDAY')c.bday=un(val);
+    else if(name==='ORG')c.org=val.split(';').map(un).filter(Boolean).join(', ');else if(name==='TITLE')c.title=un(val);else if(name==='NOTE')c.note=un(val);else if(name==='UID')c.uid=un(val);
     else if(name==='CATEGORIES'||name==='X-GROUP-MEMBERSHIP')c.cats.push(...val.split(',').map(un))}
   return out.map(c=>({hoTen:c.fn||c.n||'',tels:c.tels,email:c.emails[0]||'',ngaySinh:c.bday||'',coQuan:[c.title,c.org].filter(Boolean).join(', '),ghiChu:c.note||'',nhom:c.cats.find(x=>x&&!/^(mycontacts|starred|my contacts)$/i.test(x))||'',sao:c.cats.some(x=>/^starred$/i.test(x))}));
 }
@@ -2536,8 +2538,13 @@ function piBuild(list){
   const seen=new Set(),out=[];let skip=0;
   for(const x of list){const tels=[...new Set(x.tels.map(telN).filter(Boolean))];const ht=String(x.hoTen||'').replace(/\s+/g,' ').trim()||(tels[0]||'');if(!ht||(!tels.length&&!x.email)){skip++;continue}
     const key=tels[0]?telD(tels[0]):diN(ht);if(seen.has(key)){skip++;continue}seen.add(key);
-    const o={hoTen:ht,dienThoai:tels[0]||'',dienThoai2:tels.slice(1,3).join(' / '),email:x.email||'',ngaySinh:bdParse(x.ngaySinh),coQuan:x.coQuan||'',ghiChu:x.ghiChu||'',nhom:PNHOM.find(n=>diN(n)===diN(x.nhom))||x.nhom||'',sao:!!x.sao};
-    const d=telD(o.dienThoai),old=d?pss().find(p=>telD(p.dienThoai)===d||telD(p.dienThoai2)===d):pss().find(p=>diN(p.hoTen)===diN(o.hoTen)&&!p.dienThoai);
+    const o={gid:x.gid||'',hoTen:ht,dienThoai:tels[0]||'',dienThoai2:tels.slice(1,3).join(' / '),email:x.email||'',ngaySinh:bdParse(x.ngaySinh),coQuan:x.coQuan||'',ghiChu:x.ghiChu||'',nhom:PNHOM.find(n=>diN(n)===diN(x.nhom))||x.nhom||'',sao:!!x.sao};
+    const d=telD(o.dienThoai),old=(o.gid&&pss().find(p=>p.gid===o.gid))||(d?pss().find(p=>telD(p.dienThoai)===d||telD(p.dienThoai2)===d):pss().find(p=>diN(p.hoTen)===diN(o.hoTen)&&!p.dienThoai));
+    if(old){const ts=[o.dienThoai,...String(old.dienThoai2||'').split(/\s*\/\s*/),...tels.slice(1)].map(telN).filter(Boolean),od=telD(old.dienThoai);
+      o.dienThoai2=[...new Set(ts.filter(t=>telD(t)!==telD(o.dienThoai)&&telD(t)!==od))].slice(0,3).join(' / ')||old.dienThoai2||'';
+      if(o.dienThoai&&od&&telD(o.dienThoai)!==od){o.dienThoai2=[o.dienThoai,...o.dienThoai2.split(' / ')].filter(Boolean).slice(0,3).join(' / ');o.dienThoai=old.dienThoai}
+      if(old.ngaySinh&&(!o.ngaySinh||(/^--/.test(o.ngaySinh)&&old.ngaySinh.slice(-5)===o.ngaySinh.slice(-5))))o.ngaySinh=old.ngaySinh;
+      if(old.nhom)o.nhom=old.nhom}
     o.oldId=old?old.id:null;out.push(o)}
   return {list:out,skip};
 }
@@ -2548,7 +2555,7 @@ function piShow(r){
   const gs=[...new Set(['',...PNHOM,...PI.map(o=>o.nhom).filter(Boolean)])];
   $('#pi-body').innerHTML=PI.map((o,i)=>`<tr data-i="${i}"${o.oldId?' class="old"':''}><td><input type="checkbox" checked aria-label="Chọn dòng ${i+1}"></td><td><input class="pi-ht" value="${esc(o.hoTen)}"></td><td><input class="pi-t1" value="${esc(o.dienThoai)}"></td><td><input class="pi-t2" value="${esc(o.dienThoai2)}"></td><td><select class="pi-nh">${gs.map(x=>`<option value="${esc(x)}"${x===o.nhom?' selected':''}>${esc(x||'Khác')}</option>`).join('')}</select></td><td>${esc(bdFmt(o.ngaySinh))}</td><td>${esc(o.email)}</td></tr>`).join('');
 }
-function piReset(){$('#pi-step1').hidden=false;$('#pi-step2').hidden=true;$('#pi-back').hidden=true;$('#pi-go').textContent='Đọc danh bạ';$('#pi-err').textContent='';$('#pi-go').disabled=false}
+function piReset(){$('#pi-autow').hidden=true;$('#pi-step1').hidden=false;$('#pi-step2').hidden=true;$('#pi-back').hidden=true;$('#pi-go').textContent='Đọc danh bạ';$('#pi-err').textContent='';$('#pi-go').disabled=false}
 $('#impP').onclick=()=>{if(!ready()){toast('Sổ đang tải, anh chờ giây lát.');return}piReset();$('#pi-file').value='';$('#pi-text').value='';$('#dPI').showModal()};
 $('#pi-cancel').onclick=()=>$('#dPI').close();$('#pi-back').onclick=piReset;
 $('#pi-all').onchange=()=>document.querySelectorAll('#pi-body input[type=checkbox]').forEach(c=>c.checked=$('#pi-all').checked);
@@ -2561,7 +2568,7 @@ $('#fPI').addEventListener('submit',async e=>{e.preventDefault();const err=$('#p
         else{let t=new TextDecoder().decode(buf);if(u[0]===0xff&&u[1]===0xfe)t=new TextDecoder('utf-16le').decode(buf);list=/BEGIN:VCARD/i.test(t)?vcfParse(t):tabParse(parseDelim(t))}}
       else if($('#pi-text').value.trim()){const t=$('#pi-text').value;list=/BEGIN:VCARD/i.test(t)?vcfParse(t):tabParse(parseDelim(t))}
       else{err.textContent='Anh chọn tệp hoặc dán bảng vào ô.';return}
-      const r=piBuild(list);PI=r.list;if(!PI.length){err.textContent='Không đọc được số nào. Tệp cần là vCard (.vcf), Google CSV, hoặc bảng có cột Họ tên và Điện thoại.';return}piShow(r);
+      const r=piBuild(list);PI=r.list;PI.src='file';if(!PI.length){err.textContent='Không đọc được số nào. Tệp cần là vCard (.vcf), Google CSV, hoặc bảng có cột Họ tên và Điện thoại.';return}piShow(r);
     }catch(x){err.textContent='Không đọc được tệp này. Anh thử xuất lại danh bạ dạng vCard (.vcf).'}
     return}
   const rows=[...document.querySelectorAll('#pi-body tr')].filter(r=>r.querySelector('input[type=checkbox]').checked);
@@ -2569,10 +2576,57 @@ $('#fPI').addEventListener('submit',async e=>{e.preventDefault();const err=$('#p
   $('#pi-go').disabled=true;let n=0,u=0;
   for(const tr of rows){const o0=PI[+tr.dataset.i],q=c=>tr.querySelector(c).value.trim();
     const base=o0.oldId&&P.has(o0.oldId)?{...P.get(o0.oldId)}:{id:nid(),createdAt:Date.now()};
-    const o={...base,hoTen:q('.pi-ht')||o0.hoTen,dienThoai:telN(q('.pi-t1')),dienThoai2:q('.pi-t2'),nhom:q('.pi-nh')||base.nhom||'',email:o0.email||base.email||'',ngaySinh:o0.ngaySinh||base.ngaySinh||'',coQuan:o0.coQuan||base.coQuan||'',ghiChu:o0.ghiChu||base.ghiChu||'',sao:base.sao===true||o0.sao};
+    const o={...base,hoTen:q('.pi-ht')||o0.hoTen,dienThoai:telN(q('.pi-t1')),dienThoai2:q('.pi-t2'),nhom:q('.pi-nh')||base.nhom||'',email:o0.email||base.email||'',ngaySinh:o0.ngaySinh||base.ngaySinh||'',coQuan:o0.coQuan||base.coQuan||'',ghiChu:o0.ghiChu||base.ghiChu||'',sao:base.sao===true||o0.sao};if(o0.gid)o.gid=o0.gid;
     if(await put('p',o)){o0.oldId?u++:n++}}
-  $('#pi-go').disabled=false;$('#dPI').close();toast([n?'Đã thêm '+n+' số':'',u?(n?'cập nhật ':'Đã cập nhật ')+u+' số':''].filter(Boolean).join(', ')+'.');
+  if(PI.src==='gmail')ctSeen(PI.map(o=>o.gid));$('#pi-go').disabled=false;$('#dPI').close();toast([n?'Đã thêm '+n+' số':'',u?(n?'cập nhật ':'Đã cập nhật ')+u+' số':''].filter(Boolean).join(', ')+'.');
 });
+/* đồng bộ danh bạ Gmail (People API, chỉ đọc) */
+const CTS='https://www.googleapis.com/auth/contacts.readonly';
+const CT_SYS={'contactGroups/family':'Gia đình','contactGroups/friends':'Bạn bè','contactGroups/coworkers':'Đồng nghiệp'};
+const ctKey=()=>'sotay-ct-seen@'+(gmailOf()||'');
+function ctSeenGet(){try{return new Set(JSON.parse(localStorage.getItem(ctKey())||'[]'))}catch(e){return new Set()}}
+function ctSeen(ids){const s=ctSeenGet();ids.filter(Boolean).forEach(x=>s.add(x));try{localStorage.setItem(ctKey(),JSON.stringify([...s]))}catch(e){}}
+async function ctToken(){await gsLib();return new Promise((ok,no)=>{
+  const c=google.accounts.oauth2.initTokenClient({client_id:GCID(),scope:CTS,include_granted_scopes:true,login_hint:gmailOf(),
+    callback:r=>{if(r.error){no(new Error(r.error));return}if(google.accounts.oauth2.hasGrantedAllScopes&&!google.accounts.oauth2.hasGrantedAllScopes(r,CTS)){no(new Error('access_denied'));return}ok(r.access_token)},
+    error_callback:e=>no(new Error((e&&e.type)||'popup'))});
+  c.requestAccessToken({prompt:''})})}
+function ctMap(p,groups){const f=(a)=>(p[a]||[]).find(x=>x.metadata&&x.metadata.primary)||(p[a]||[])[0]||null;
+  const nm=f('names'),bd=f('birthdays'),og=f('organizations'),bi=f('biographies');
+  const mem=(p.memberships||[]).map(m=>m.contactGroupMembership&&m.contactGroupMembership.contactGroupResourceName).filter(Boolean);
+  let ngay='';if(bd&&bd.date&&bd.date.month&&bd.date.day){const mm=String(bd.date.month).padStart(2,'0'),dd=String(bd.date.day).padStart(2,'0');ngay=bd.date.year?bd.date.year+'-'+mm+'-'+dd:'--'+mm+'-'+dd}else if(bd&&bd.text)ngay=bd.text;
+  return {gid:p.resourceName||'',hoTen:nm?(nm.displayName||[nm.familyName,nm.middleName,nm.givenName].filter(Boolean).join(' ')):'',tels:(p.phoneNumbers||[]).map(x=>x.value||x.canonicalForm||'').filter(Boolean),
+    email:((f('emailAddresses')||{}).value)||'',ngaySinh:ngay,coQuan:og?[og.title,og.name].filter(Boolean).join(', '):'',ghiChu:bi?bi.value||'':'',
+    nhom:mem.map(g=>groups[g]).find(Boolean)||'',sao:mem.includes('contactGroups/starred')}}
+async function ctFetch(tok){const H={headers:{Authorization:'Bearer '+tok}},groups={...CT_SYS};
+  try{const r=await fetch('https://people.googleapis.com/v1/contactGroups?pageSize=1000',H);if(r.ok)((await r.json()).contactGroups||[]).forEach(g=>{if(g.groupType==='USER_CONTACT_GROUP')groups[g.resourceName]=g.formattedName||g.name})}catch(e){}
+  const out=[];let pt='',n=0;
+  do{const r=await fetch('https://people.googleapis.com/v1/people/me/connections?pageSize=1000&sortOrder=FIRST_NAME_ASCENDING&personFields=names,phoneNumbers,emailAddresses,birthdays,organizations,memberships,biographies'+(pt?'&pageToken='+encodeURIComponent(pt):''),H);
+    if(!r.ok){let j={};try{j=await r.json()}catch(e){}const e=new Error('http');e.status=r.status;e.why=JSON.stringify(j);throw e}
+    const j=await r.json();(j.connections||[]).forEach(p=>out.push(ctMap(p,groups)));pt=j.nextPageToken||'';n++}while(pt&&n<30);
+  return out}
+function ctErr(e){const w=String(e&&e.why||'');
+  if(e&&e.status===403&&/SERVICE_DISABLED|accessNotConfigured|has not been used|is disabled/i.test(w))return 'Dự án Google của sổ chưa bật People API (API đọc danh bạ). Anh đăng nhập tài khoản Google quản lý dự án, mở console.cloud.google.com/apis/library/people.googleapis.com?project='+GCID().split('-')[0]+', bấm Bật (Enable), chờ vài phút rồi bấm lại.';
+  if(e&&(e.status===401||e.status===403))return 'Google chưa cho sổ đọc danh bạ của Gmail này. Anh bấm lại và cho phép "Xem danh bạ của bạn".';
+  if(e&&/access_denied|popup_closed/.test(e.message))return 'Anh chưa cho phép sổ xem danh bạ Gmail.';
+  if(e&&/popup_failed/.test(e.message))return 'Trình duyệt chặn cửa sổ đăng nhập Google. Anh cho phép cửa sổ bật lên rồi bấm lại.';
+  return 'Chưa lấy được danh bạ Gmail, anh thử lại sau.'}
+$('#syncP').onclick=async()=>{if(!ready()){toast('Sổ đang tải, anh chờ giây lát.');return}
+  if(!gmailOf()){toast('Anh đăng xuất rồi đăng nhập bằng Gmail để sổ đọc được danh bạ Gmail.');return}
+  const b=$('#syncP');b.disabled=true;b.textContent='Đang lấy danh bạ…';
+  try{const tok=await ctToken();const list=await ctFetch(tok);const r=piBuild(list);PI=r.list;PI.src='gmail';
+    if(!PI.length){toast('Danh bạ Gmail chưa có số nào.');return}
+    piReset();$('#dPI').showModal();piShow(r);$('#pi-autow').hidden=false;$('#pi-auto').checked=localStorage.getItem('sotay-ct-auto')==='1';
+    $('#pi-info').textContent='Danh bạ Gmail '+gmailOf()+': '+$('#pi-info').textContent;
+  }catch(e){toast(ctErr(e))}finally{b.disabled=false;b.textContent='Đồng bộ từ Gmail'}};
+$('#pi-auto').onchange=()=>{try{localStorage.setItem('sotay-ct-auto',$('#pi-auto').checked?'1':'0')}catch(e){}};
+async function ctAuto(tok){if(!tok||localStorage.getItem('sotay-ct-auto')!=='1')return;
+  try{const r=piBuild(await ctFetch(tok)),seen=ctSeenGet();let n=0,u=0;
+    for(const o0 of r.list){if(!o0.gid)continue;
+      if(o0.oldId&&P.has(o0.oldId)){const b={...P.get(o0.oldId)};let ch=false;for(const k of ['dienThoai2','email','ngaySinh','coQuan','nhom'])if(!b[k]&&o0[k]){b[k]=o0[k];ch=true}if(!b.gid){b.gid=o0.gid;ch=true}if(ch&&await put('p',b))u++}
+      else if(!seen.has(o0.gid)){const {oldId,...o}=o0;if(await put('p',{...o,id:nid(),createdAt:Date.now()}))n++}}
+    ctSeen(r.list.map(o=>o.gid));if(n||u)toast('Danh bạ Gmail: '+[n?'thêm '+n+' số mới':'',u?'bổ sung '+u+' số':''].filter(Boolean).join(', ')+'.');
+  }catch(e){toast(ctErr(e))}}
 /* ---------- ghi chú ---------- */
 const NF=['tieuDe','noiDung','nhan','nhac','mau'];
 const nts=()=>[...N.values()];
@@ -2710,7 +2764,7 @@ $('#gsync').onclick=gsConnect;
 function gsPoll(){clearInterval(GS.poll);GS.poll=setInterval(()=>{if(GS.on&&document.visibilityState==='visible'&&GS.tok&&Date.now()<GS.exp-60000)gsSync()},90000)}
 async function gsAuto(){const g=window.sotayG;window.sotayG=null;if(!g||!g.tok||mode!=='local')return;
   if(g.drive===false){gsBtn('Bấm để đồng bộ','err');toast('Anh chưa cho phép truy cập Google Drive, nên sổ chưa đồng bộ. Bấm nút Đồng bộ Drive để cho phép.');return}
-  GS.tok=g.tok;GS.exp=g.exp;GS.on=true;try{localStorage.setItem('sotay-gs','1')}catch(e){}await gsSync();gsPoll()}
+  GS.tok=g.tok;GS.exp=g.exp;GS.on=true;try{localStorage.setItem('sotay-gs','1')}catch(e){}await gsSync();gsPoll();if(g.ct)ctAuto(g.tok)}
 window.sotayOnOpen=()=>{try{$('#who').textContent=(x=>x.ten||x.u||'')(JSON.parse(localStorage.getItem('sotay-khoa')||'{}'))}catch(e){}window.sotayCpInit&&window.sotayCpInit();gsAuto()};
 window.sotayReset=()=>{GS.folder=null;GS.file=null;[T,R,D,E,C,M,P,N].forEach(m=>m.clear());loadLocal();render()};
 window.sotayOnLock=()=>{GS.tok=null;GS.exp=0;GS.on=false;clearInterval(GS.poll);if(localStorage.getItem('sotay-gs')==='1')gsBtn('Bấm để đồng bộ','err')};
