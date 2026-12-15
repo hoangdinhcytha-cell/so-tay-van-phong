@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ghi âm biên bản</title>
+<meta name="description" content="Ghi âm cuộc họp trên điện thoại hoặc máy tính, chuyển lời nói tiếng Việt thành chữ ngay trên máy và xuất biên bản họp ra Word hoặc PDF.">
+<meta name="theme-color" content="#e3120b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ghi biên bản">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#5b6670,#9fb0bb);--red:#e3120b;--red2:light-dark(#b70e08,#ff5a52);--slate:light-dark(#2e6f8e,#7fc0dd);--panel:light-dark(#e3ecf0,#1a2a32);--line:light-dark(#cfdbe1,#2c3f49);--ok:light-dark(#1d7a46,#5fd08f)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-weight:700;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:10px 16px;background:var(--panel);font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+button.pri{background:var(--red);color:#fff}
+button.sec{background:var(--slate);color:#fff}
+button.ghost{background:transparent;border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{resize:vertical;line-height:1.5}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.top{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+.top .in{max-width:1000px;margin:auto;display:flex;align-items:center;gap:10px}
+.top h1{font-size:22px;flex:1;cursor:pointer}
+.top button{background:rgba(255,255,255,.16);color:#fff;min-height:40px;padding:8px 12px}
+main{max-width:1000px;margin:auto;padding:16px max(16px,env(safe-area-inset-left))}
+.view{display:none}.view.on{display:block}
+.hero{background:var(--panel);border-radius:18px;padding:28px 18px;text-align:center}
+.recbtn{width:168px;height:168px;border-radius:50%;background:var(--red);color:#fff;font-size:20px;font-weight:700;box-shadow:0 10px 30px rgba(227,18,11,.35);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.recbtn svg{width:46px;height:46px}
+.hero p{margin:14px auto 0;max-width:560px;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row.c{justify-content:center}
+.sp{flex:1}
+.list{margin-top:22px}
+.list h2{font-size:24px;margin-bottom:10px}
+.card{display:flex;gap:12px;align-items:center;padding:14px;border-bottom:1px solid var(--line);cursor:pointer}
+.card:hover{background:var(--panel)}
+.card .t{font-weight:600}
+.card .m{color:var(--mute);font-size:14px}
+.badge{font-size:13px;padding:3px 9px;border-radius:99px;background:var(--panel);white-space:nowrap}
+.badge.ok{color:var(--ok)}.badge.w{color:var(--red2)}
+.empty{color:var(--mute);padding:14px 0}
+.timer{font:700 64px/1 "Source Serif 4",Georgia,serif;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0}
+.meter{height:12px;border-radius:99px;background:var(--panel);overflow:hidden;margin:10px auto;max-width:520px}
+.meter i{display:block;height:100%;width:0;background:var(--slate);transition:width .08s}
+.status{text-align:center;color:var(--mute);min-height:1.5em}
+.status b{color:var(--red2)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:middle;animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}.meter i{transition:none}}
+.panel{background:var(--panel);border-radius:14px;padding:14px;margin-top:14px}
+.live{max-height:220px;overflow:auto;white-space:pre-wrap}
+.live .tmp{color:var(--mute)}
+.tabs{display:flex;gap:6px;margin:14px 0 4px;border-bottom:2px solid var(--line);overflow-x:auto}
+.tabs button{background:transparent;border-radius:10px 10px 0 0;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tabs button.on{border-bottom-color:var(--red);color:var(--red2)}
+.tab{display:none;padding-top:10px}.tab.on{display:block}
+.seg{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.seg audio{flex:1 1 260px;width:100%}
+.prog{height:10px;background:var(--panel);border-radius:99px;overflow:hidden;margin:10px 0}
+.prog i{display:block;height:100%;width:0;background:var(--red)}
+.note{font-size:14px;color:var(--mute)}
+.warn{background:light-dark(#fff1f0,#3a1714);border-left:4px solid var(--red);padding:10px 12px;border-radius:8px;font-size:15px;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 16px}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw}
+.toast.on{opacity:1}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-weight:500}
+.chk input{width:22px;height:22px;flex:none;margin-top:2px}
+.title-in{font:700 24px/1.2 "Source Serif 4",Georgia,serif;border:0;border-bottom:2px solid var(--line);border-radius:0;padding:6px 0;background:transparent}
+#print{display:none}
+@media print{
+  body{background:#fff;color:#000}
+  .top,main,.toast{display:none!important}
+  #print{display:block;font:14pt/1.4 "Times New Roman",serif;color:#000}
+  @page{size:A4;margin:2cm 1.5cm 2cm 3cm}
+  #print table{width:100%;border-collapse:collapse}
+  #print td{vertical-align:top;text-align:center;padding:0}
+  #print .p{text-align:justify;text-indent:1cm;margin:0 0 6pt}
+  #print .b{font-weight:bold}
+  #print .c{text-align:center}
+  #print .red{color:#c00}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <h1 id="goHome">Ghi âm biên bản</h1>
+  <button id="btnInstall" hidden>Cài lên máy</button>
+  <button id="btnSet">Cài đặt</button>
+</div></header>
+
+<main>
+<!-- Trang chính -->
+<section id="vHome" class="view on">
+  <div class="hero">
+    <button class="recbtn" id="btnStart" aria-label="Bắt đầu ghi âm">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      Bắt đầu ghi
+    </button>
+    <p>Bấm một lần là ghi. Âm thanh và bản chữ chỉ lưu trên máy này, không gửi lên mạng.</p>
+    <div class="row c" style="margin-top:14px">
+      <button class="ghost" id="btnImport">Nhập tệp ghi âm có sẵn</button>
+      <input type="file" id="fileIn" accept="audio/*,video/mp4,video/webm,.m4a,.mp3,.wav,.aac,.ogg,.amr,.3gp" hidden>
+    </div>
+    <div class="warn" id="devTip" hidden></div>
+  </div>
+  <div class="list">
+    <h2>Các cuộc họp đã ghi</h2>
+    <div id="mList"></div>
+  </div>
+</section>
+
+<!-- Đang ghi -->
+<section id="vRec" class="view">
+  <input class="title-in" id="recTitle" placeholder="Tên cuộc họp (có thể đặt sau)">
+  <div class="timer" id="recTime">00:00:00</div>
+  <div class="meter"><i id="recLvl"></i></div>
+  <div class="status" id="recStatus"></div>
+  <div class="row c" style="margin-top:14px">
+    <button id="btnPause">Tạm dừng</button>
+    <button class="sec" id="btnMark">Đánh dấu</button>
+    <button class="pri" id="btnStop">Dừng và lưu</button>
+  </div>
+  <div class="panel">
+    <label for="markText" style="margin-top:0">Ghi nhanh (ví dụ: "Đ/c Bí thư kết luận"), bấm Đánh dấu để gắn vào thời điểm này</label>
+    <input id="markText" placeholder="Nội dung đánh dấu">
+    <div id="markList" class="note" style="margin-top:8px"></div>
+  </div>
+  <div class="panel" id="livePanel" hidden>
+    <div class="row"><b>Chữ trực tiếp</b><span class="sp"></span><span class="note">dùng máy chủ nhận dạng của trình duyệt</span></div>
+    <div class="live" id="liveText"></div>
+  </div>
+</section>
+
+<!-- Một cuộc họp -->
+<section id="vMeet" class="view">
+  <input class="title-in" id="mTitle" placeholder="Tên cuộc họp">
+  <div class="note" id="mMeta"></div>
+  <div class="tabs" role="tablist">
+    <button data-tab="tAudio" class="on">Âm thanh</button>
+    <button data-tab="tText">Bản chữ</button>
+    <button data-tab="tBB">Biên bản</button>
+  </div>
+
+  <div class="tab on" id="tAudio">
+    <div id="segList"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="ghost" id="btnDlAudio">Tải các tệp âm thanh</button>
+      <span class="sp"></span>
+      <button class="ghost" id="btnDel">Xóa cuộc họp</button>
+    </div>
+  </div>
+
+  <div class="tab" id="tText">
+    <div class="row">
+      <button class="pri" id="btnTr">Chuyển thành chữ</button>
+      <button class="ghost" id="btnTrStop" hidden>Dừng chuyển</button>
+      <span class="sp"></span>
+      <button class="ghost" id="btnCopyTr">Sao chép</button>
+      <button class="ghost" id="btnDlTr">Tải .txt</button>
+    </div>
+    <div id="trBox" hidden>
+      <div class="prog"><i id="trBar"></i></div>
+      <div class="note" id="trInfo"></div>
+    </div>
+    <p class="note" id="trHint">Chuyển chữ chạy ngay trên máy. Lần đầu máy tải bộ nhận dạng tiếng Việt (khoảng 80 MB với bản Nhanh), các lần sau dùng lại, không cần mạng.</p>
+    <textarea id="trText" rows="18" placeholder="Bản chữ sẽ hiện ở đây. Anh có thể sửa trực tiếp."></textarea>
+    <p class="note">Máy nghe có thể sai tên riêng, số liệu. Nên nghe lại đoạn quan trọng trước khi đưa vào biên bản.</p>
+  </div>
+
+  <div class="tab" id="tBB">
+    <div class="row">
+      <button class="sec" id="btnFill">Đưa bản chữ vào phần Nội dung</button>
+      <button class="ghost" id="btnAsk">Sao chép lời nhờ Claude chỉnh lý</button>
+    </div>
+    <div class="grid">
+      <div><label for="b_capTren">Cấp ủy cấp trên</label><input id="b_capTren" placeholder="ĐẢNG BỘ TỈNH …"></div>
+      <div><label for="b_coQuan">Cơ quan ghi biên bản</label><input id="b_coQuan" placeholder="ĐẢNG ỦY PHƯỜNG …"></div>
+      <div><label for="b_so">Số biên bản (nếu có)</label><input id="b_so" inputmode="numeric"></div>
+      <div><label for="b_diaDanh">Địa danh</label><input id="b_diaDanh" placeholder="Tên phường"></div>
+      <div><label for="b_ngay">Ngày họp</label><input id="b_ngay" type="date"></div>
+      <div><label for="b_batDau">Bắt đầu lúc</label><input id="b_batDau" placeholder="8 giờ 00 phút"></div>
+      <div><label for="b_ketThuc">Kết thúc lúc</label><input id="b_ketThuc" placeholder="10 giờ 30 phút"></div>
+      <div><label for="b_diaDiem">Địa điểm</label><input id="b_diaDiem" placeholder="Phòng họp …"></div>
+    </div>
+    <label for="b_tenHN">Tên hội nghị, cuộc họp</label>
+    <textarea id="b_tenHN" rows="2" placeholder="Hội nghị Ban Thường vụ Đảng ủy phường thường kỳ tháng …"></textarea>
+    <label for="b_thanhPhan">Thành phần (theo thực tế: tổng số, có mặt, vắng và lý do, khách mời)</label>
+    <textarea id="b_thanhPhan" rows="3"></textarea>
+    <div class="grid">
+      <div><label for="b_chuTri">Chủ trì (đồng chí, chức vụ)</label><input id="b_chuTri"></div>
+      <div><label for="b_thuKy">Thư ký (đồng chí, chức vụ)</label><input id="b_thuKy"></div>
+    </div>
+    <label for="b_noiDung">Nội dung (diễn biến, ý kiến phát biểu)</label>
+    <textarea id="b_noiDung" rows="14"></textarea>
+    <label for="b_ketLuan">Kết luận của chủ trì</label>
+    <textarea id="b_ketLuan" rows="6"></textarea>
+    <label for="b_bieuQuyet">Biểu quyết (nếu có)</label>
+    <textarea id="b_bieuQuyet" rows="2"></textarea>
+    <div class="grid">
+      <div><label for="b_nguoiGhi">Người ghi biên bản (họ tên)</label><input id="b_nguoiGhi"></div>
+      <div><label for="b_nguoiChuTri">Chủ trì hội nghị (họ tên)</label><input id="b_nguoiChuTri"></div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button class="pri" id="btnDocx">Tải Word (.docx)</button>
+      <button class="ghost" id="btnPrint">In hoặc lưu PDF</button>
+      <button class="ghost" id="btnCopyBB">Sao chép biên bản</button>
+    </div>
+    <p class="note">Ô nào để trống sẽ hiện dấu "…" màu đỏ trong tệp Word để anh bổ sung. Trước khi trình ký, xử lý hết chỗ đỏ và chuyển chữ về màu đen. Biên bản ghi đúng những gì đã diễn ra, không thêm bớt ý kiến.</p>
+  </div>
+</section>
+
+<!-- Cài đặt -->
+<section id="vSet" class="view">
+  <h2 style="font-size:28px">Cài đặt</h2>
+  <div class="panel">
+    <b>Bộ nhận dạng tiếng Việt</b>
+    <label class="chk"><input type="radio" name="model" value="base"> <span><b>Nhanh</b> (khoảng 80 MB). Hợp điện thoại, chạy nhanh hơn, đôi chỗ sai chính tả hơn.</span></label>
+    <label class="chk"><input type="radio" name="model" value="small"> <span><b>Chính xác hơn</b> (khoảng 250 MB). Hợp máy tính, chậm hơn khoảng 3 lần.</span></label>
+    <label class="chk" id="gpuRow"><input type="checkbox" id="optGpu"> <span>Dùng card đồ họa nếu máy hỗ trợ (máy tính, nhanh hơn nhiều; tải thêm khoảng 80 đến 270 MB)</span></label>
+    <div class="row"><button class="ghost" id="btnPreload">Tải sẵn bộ nhận dạng để dùng không cần mạng</button></div>
+    <div class="note" id="preInfo"></div>
+  </div>
+  <div class="panel">
+    <b>Khi ghi</b>
+    <label class="chk"><input type="checkbox" id="optAuto"> <span>Tự chuyển thành chữ ngay sau khi dừng ghi</span></label>
+    <label class="chk"><input type="checkbox" id="optLive"> <span>Hiện chữ trực tiếp trong lúc ghi. Chỉ chạy trên Chrome, Edge, Safari; âm thanh được gửi tới máy chủ nhận dạng của Google hoặc Apple và cần mạng. Không bật cho cuộc họp có nội dung cần bảo mật.</span></label>
+  </div>
+  <div class="panel">
+    <b>Điền sẵn cho biên bản</b>
+    <div class="grid">
+      <div><label for="d_capTren">Cấp ủy cấp trên</label><input id="d_capTren" placeholder="ĐẢNG BỘ TỈNH …"></div>
+      <div><label for="d_coQuan">Cơ quan</label><input id="d_coQuan" placeholder="ĐẢNG ỦY PHƯỜNG …"></div>
+      <div><label for="d_diaDanh">Địa danh</label><input id="d_diaDanh"></div>
+      <div><label for="d_diaDiem">Địa điểm họp thường dùng</label><input id="d_diaDiem"></div>
+      <div><label for="d_thuKy">Thư ký (đồng chí, chức vụ)</label><input id="d_thuKy"></div>
+      <div><label for="d_nguoiGhi">Người ghi biên bản (họ tên)</label><input id="d_nguoiGhi"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <b>Bộ nhớ trên máy</b>
+    <div class="note" id="stoInfo">Đang kiểm tra…</div>
+  </div>
+  <div class="panel" id="help">
+    <b>Ghi khi khóa màn hình, chuyển ứng dụng</b>
+    <details open><summary>Máy tính (Chrome, Edge)</summary><p>Ghi tiếp khi anh mở cửa sổ khác. Không gập máy, không để máy ngủ; ứng dụng giữ màn hình sáng trong lúc ghi. Nên cắm sạc với cuộc họp dài.</p></details>
+    <details><summary>Điện thoại Android (Chrome)</summary><p>Thường ghi tiếp khi tắt màn hình hoặc chuyển ứng dụng, thanh thông báo sẽ báo Chrome đang dùng micro. Nếu máy tự dừng, vào Cài đặt pin, chọn Chrome là "Không hạn chế". Nên thử một lần 5 phút với màn hình tắt trước cuộc họp quan trọng.</p></details>
+    <details><summary>iPhone, iPad (Safari)</summary><p>iPhone ngắt micro của trang web khi khóa máy hoặc chuyển ứng dụng. Trong lúc ghi, ứng dụng giữ màn hình sáng, anh để máy úp hoặc giảm độ sáng. Nếu bị ngắt, phần đã ghi vẫn còn và ứng dụng tự ghi tiếp khi anh mở lại. Cần khóa máy suốt buổi thì dùng ứng dụng Ghi âm có sẵn của iPhone, họp xong bấm "Nhập tệp ghi âm có sẵn" ở trang chính.</p></details>
+    <details><summary>Cài lên màn hình chính</summary><p>Android, máy tính: bấm "Cài lên máy" ở góc trên, hoặc menu trình duyệt, chọn "Cài đặt ứng dụng". iPhone: mở bằng Safari, bấm nút Chia sẻ, chọn "Thêm vào MH chính".</p></details>
+    <details><summary>Bảo mật</summary><p>Âm thanh, bản chữ, biên bản chỉ lưu trong trình duyệt của máy này. Việc chuyển chữ chạy trên máy, mạng chỉ dùng một lần để tải bộ nhận dạng. Chỉ có hai việc gửi nội dung ra ngoài, đều do anh chọn: bật "chữ trực tiếp", và dán lời nhờ Claude chỉnh lý. Không dùng ứng dụng này cho cuộc họp có nội dung mật. Xóa trình duyệt hoặc dữ liệu trang sẽ mất các bản ghi, nên tải Word và âm thanh về lưu hồ sơ.</p></details>
+  </div>
+</section>
+</main>
+
+<div id="print"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="docx.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

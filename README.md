@@ -75,3 +75,7 @@ Bấm nút **Đồng bộ Drive** trên thanh trên cùng và cho phép truy c�
 ## Bản quyền
 
 Phần mềm thuộc bản quyền của Đảng ủy phường Hạc Thành. Liên hệ: đồng chí Hoàng Khắc Định, điện thoại 0912020565, 0523293666, thư điện tử hoangdinhcytha@gmail.com.
+
+## Ghi âm biên bản (thư mục `ghi-am`)
+
+Ứng dụng riêng tại `/ghi-am/`: ghi âm cuộc họp trên điện thoại hoặc máy tính, chuyển lời nói tiếng Việt thành chữ ngay trên máy (bộ nhận dạng PhoWhisper của VinAI, chạy bằng Transformers.js) và xuất biên bản họp ra Word hoặc PDF. Âm thanh, bản chữ, biên bản chỉ lưu trong trình duyệt của máy đang dùng.
